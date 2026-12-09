@@ -1,0 +1,16 @@
+{
+  "name": "Negosyo Notes Product Costing",
+  "short_name": "Product Costing",
+  "start_url": "/Product-Costing/",
+  "scope": "/Product-Costing/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2344/2344132.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

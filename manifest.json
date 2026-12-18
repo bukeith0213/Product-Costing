@@ -1,18 +1,101 @@
 {
-  "name": "Product Costing Calculator",
-  "short_name": "Product Costing",
-  "description": "8-step food and small business product pricing and profit margin calculator.",
-  "start_url": "/Product-Costing/",
-  "scope": "/Product-Costing/",
+  "id": "./index.html",
+  "name": "Food Costing Calculator",
+  "short_name": "Costing Calc",
+  "description": "Offline-ready small business food and beverage costing, VAT & SC/PWD pricing, and monthly profit projection calculator.",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "lang": "en-PH",
+  "dir": "ltr",
+  "background_color": "#F4F6F5",
+  "theme_color": "#2B5C43",
+  "categories": [
+    "business",
+    "finance",
+    "food"
+  ],
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/2344/2344132.png",
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./screenshots/desktop-wide.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Per-Order Pricing & Margin Comparison Dashboard"
+    },
+    {
+      "src": "./screenshots/mobile-narrow.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Mobile Monthly Projection & Recipe Summary"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Supply List",
+      "short_name": "Supplies",
+      "description": "Update ingredient and packaging purchase prices",
+      "url": "./index.html#supply",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Recipes Costing",
+      "short_name": "Recipes",
+      "description": "Calculate recipe costs, VAT, and SC/PWD discounts",
+      "url": "./index.html#recipes",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Monthly Projection",
+      "short_name": "Monthly",
+      "description": "View monthly P&L forecast and break-even sales",
+      "url": "./index.html#projection",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

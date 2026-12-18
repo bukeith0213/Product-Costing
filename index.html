@@ -1,743 +1,2346 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Negosyo Notes — Product Pricing & Profit Margin Calculator</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0f172a">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Small Business Food Costing Calculator</title>
+  <meta name="description" content="Offline-ready food and drinks product costing calculator in Philippine Pesos (₱) with VAT, SC/PWD discounts, and monthly profit projection.">
+  <meta name="theme-color" content="#2B5C43">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Food Costing">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <style>
+    :root {
+      --green: #2B5C43;
+      --green-dark: #1E4631;
+      --green-mid: #3A7557;
+      --mint: #E8F3EC;
+      --mint-soft: #F3F8F5;
+      --bg: #F3F7F4;
+      --card: #FFFFFF;
+      --orange: #E86B1F;
+      --orange-dark: #CC5914;
+      --orange-soft: #FFF1E7;
+      --yellow: #FFF2CC;
+      --yellow-border: #DFC36E;
+      --border: #D2E0D7;
+      --border-soft: #E5EFE9;
+      --text: #1B2A22;
+      --muted: #5A6F63;
+      --danger: #B9382C;
+      --danger-soft: #FDECEB;
+      --shadow: 0 2px 10px rgba(27, 42, 34, 0.06);
+      --radius: 12px;
+      --nav-h: 64px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 24px;
     }
-    h1, h2, h3, .font-heading {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
     }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      opacity: 1;
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.14);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 11px;
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .desktop-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: rgba(255,255,255,0.88);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .nav-btn.active { background: #fff; color: var(--green-dark); }
+    .nav-print {
+      background: var(--orange);
+      color: #fff;
+    }
+    .nav-print:hover { background: var(--orange-dark); }
+
+    /* Mobile bottom nav */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -2px 12px rgba(27,42,34,0.08);
+    }
+    .mobile-nav-inner {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .mnav-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .mnav-btn.active {
+      color: var(--green-dark);
+      background: var(--mint);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.16s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-hd {
+      background: var(--green);
+      color: #fff;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-hd.mint {
+      background: var(--mint);
+      color: var(--green-dark);
+      border-bottom: 1px solid var(--border);
+    }
+    .card-hd.orange {
+      background: var(--orange);
+      color: #fff;
+    }
+    .card-body { padding: 14px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+
+    /* Product Switcher */
+    .prod-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+    .prod-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--mint-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s;
+    }
+    .prod-pill:hover { border-color: var(--green); }
+    .prod-pill.active {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--mint-soft); border-color: var(--green); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-primary:hover { background: var(--green-dark); border-color: var(--green-dark); }
+    .btn-orange { background: var(--orange); border-color: var(--orange); color: #fff; }
+    .btn-orange:hover { background: var(--orange-dark); border-color: var(--orange-dark); }
+    .btn-danger { color: var(--danger); border-color: #EAC2BE; background: #fff; }
+    .btn-danger:hover { background: var(--danger-soft); border-color: var(--danger); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .icon-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-grid;
+      place-items: center;
+      font-size: 16px;
+      line-height: 1;
+    }
+    .icon-btn:hover { background: var(--danger-soft); color: var(--danger); }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .field label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      font: inherit;
+      font-size: 13.5px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      min-width: 0;
+    }
+    input.inp, select.inp {
+      background: var(--yellow);
+      border-color: var(--yellow-border);
+      font-weight: 600;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(43, 92, 67, 0.14);
+    }
+    .input-right { text-align: right; }
+
+    /* Summary & Pricing Rows */
+    .kv-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 13.5px;
+    }
+    .kv-row:last-child { border-bottom: 0; }
+    .kv-row .lbl { color: var(--muted); }
+    .kv-row .val { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .kv-row.total {
+      background: var(--mint);
+      margin: 8px -14px -14px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      border-bottom: 0;
+    }
+    .kv-row.total .lbl { color: var(--green-dark); font-weight: 800; font-size: 14px; }
+    .kv-row.total .val { color: var(--green-dark); font-weight: 800; font-size: 18px; }
+    .kv-divider { height: 1px; background: var(--border); margin: 8px 0; }
+    .kv-row.sub { padding: 4px 0; font-size: 12.5px; }
+    .kv-row.sub .lbl { padding-left: 10px; font-style: italic; }
+    .kv-row.highlight {
+      background: var(--mint-soft);
+      margin: 4px -14px;
+      padding: 8px 14px;
+      border-top: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .kv-row.highlight .lbl { color: var(--green-dark); font-weight: 700; }
+    .kv-row.highlight .val { color: var(--green-dark); font-size: 15px; }
+    .val.neg { color: var(--danger); }
+    .val.pos { color: var(--green-dark); }
+
+    .card-featured {
+      border: 2px solid var(--green);
+      box-shadow: 0 4px 16px rgba(43, 92, 67, 0.14);
+    }
+    .price-input-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 124px;
+      flex-shrink: 0;
+    }
+    .price-input-box span { font-size: 12.5px; font-weight: 700; color: var(--green-dark); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      background: var(--mint-soft);
+      color: var(--green-dark);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th.r, td.r { text-align: right; }
+    th.c, td.c { text-align: center; }
+    td {
+      padding: 6px 6px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: middle;
+    }
+    tbody tr:hover { background: #FAFDFB; }
+    tfoot td {
+      background: var(--mint);
+      color: var(--green-dark);
+      font-weight: 800;
+      padding: 9px 8px;
+      border-top: 1px solid var(--border);
+    }
+    td input, td select { padding: 5px 7px; font-size: 12.5px; }
+
+    /* Monthly Hero */
+    .pillar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pillar-badge {
+      background: var(--orange);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .proj-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .proj-line:last-child { border-bottom: 0; }
+    .proj-title { font-size: 14px; font-weight: 800; color: var(--text); }
+    .proj-sub { font-size: 12px; color: var(--muted); }
+    .proj-amt { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
+    .proj-amt-sub { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+    .proj-net {
+      background: var(--mint);
+      margin: 8px -14px -14px;
+      padding: 14px;
+      border-top: 2px solid var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .proj-net .proj-title { color: var(--green-dark); font-size: 16px; }
+    .proj-net .proj-amt { color: var(--green-dark); font-size: 24px; }
+    .proj-net .proj-amt.neg { color: var(--danger); }
+    .proj-margin { font-size: 13px; font-weight: 700; color: var(--green-dark); text-align: right; }
+
+    /* Search box */
+    .search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .search-wrap { position: relative; flex: 1; min-width: 220px; max-width: 380px; }
+    .search-wrap input { padding-left: 34px; }
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    /* Legend swatches */
+    .legend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .swatch-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+    .swatch { width: 22px; height: 22px; border-radius: 5px; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.12); }
+
+    .step-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+    .step-item { display: flex; gap: 12px; align-items: flex-start; font-size: 13.5px; }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--mint);
+      color: var(--green-dark);
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .note-box {
+      background: var(--orange-soft);
+      border: 1px solid #F2C7A8;
+      color: #6B3410;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+
+    /* SVG Chart */
+    .chart-box { width: 100%; overflow: hidden; }
+    .chart-box svg { width: 100%; height: auto; display: block; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(18, 30, 24, 0.52);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.24);
+      overflow: hidden;
+    }
+    .modal-hd {
+      background: var(--green);
+      color: #fff;
+      padding: 12px 16px;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body { padding: 16px; font-size: 13.5px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-ft {
+      padding: 12px 16px;
+      background: var(--mint-soft);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--green-dark);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+      animation: fadeIn 0.16s ease;
+      white-space: nowrap;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      body { padding-bottom: calc(var(--nav-h) + 28px + env(safe-area-inset-bottom)); }
+      .desktop-nav { display: none; }
+      .mobile-nav { display: block; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .container { padding: 12px; }
+      .brand-title { font-size: 14.5px; }
+      .proj-net .proj-amt { font-size: 20px; }
+    }
+
+    /* Print */
+    @media print {
+      body { background: #fff; padding: 0; font-size: 11px; }
+      .topbar, .mobile-nav, .prod-bar, .btn, .icon-btn, .toast-wrap, .modal-backdrop, .no-print { display: none !important; }
+      .container { max-width: none; padding: 0; }
+      .card { box-shadow: none; break-inside: avoid; border: 1px solid #bbb; margin-bottom: 10px; }
+      input, select { border: 0 !important; background: transparent !important; padding: 0 !important; font-weight: 700; }
+      .tab-panel.active { display: block !important; }
     }
   </style>
 </head>
-<body class="min-h-screen pb-16">
+<body>
 
-  <!-- Header -->
-  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="bg-emerald-500 text-slate-950 text-xs font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">Negosyo Notes</span>
-          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Product Pricing & Profit Margin Calculator</h1>
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M14.5 2L13 6" stroke="#E86B1F" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M6.5 8C6.5 5.8 9 4.5 12 4.5C15 4.5 17.5 5.8 17.5 8" fill="#E8F3EC"/>
+            <rect x="5.5" y="7.5" width="13" height="2" rx="1" fill="#fff"/>
+            <path d="M6.7 9.5H17.3L15.7 20.2C15.6 20.7 15.2 21 14.7 21H9.3C8.8 21 8.4 20.7 8.3 20.2L6.7 9.5Z" fill="#fff"/>
+            <path d="M7.3 13H16.7L16.3 16.5H7.7L7.3 13Z" fill="#E8F3EC"/>
+            <text x="12" y="16" text-anchor="middle" font-size="4.4" font-weight="800" fill="#2B5C43">₱</text>
+          </svg>
         </div>
-        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">8-Step Food & Small Business Costing Formula</p>
+        <div style="min-width:0">
+          <div class="brand-title">Food Costing Calculator</div>
+          <div class="brand-sub">Small Business • VAT &amp; SC/PWD • ₱</div>
+        </div>
       </div>
-      <div class="flex items-center gap-3">
-        <label class="inline-flex items-center gap-2 text-xs sm:text-sm bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 cursor-pointer select-none">
-          <input type="checkbox" id="roundVideoMode" checked class="rounded text-emerald-500 focus:ring-emerald-500 bg-slate-700 border-slate-600">
-          <span>Match Video Rounding (Whole ₱)</span>
-        </label>
-        <button id="resetBtn" class="text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 transition">
-          Reset Tapsilog Example
+
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <button class="nav-btn active" data-tab="calc">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="11" r="1"/><circle cx="16" cy="11" r="1"/><circle cx="8" cy="15" r="1"/><circle cx="12" cy="15" r="1"/><circle cx="16" cy="15" r="1"/></svg>
+          Calculator
         </button>
-      </div>
+        <button class="nav-btn" data-tab="supply">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          Supply List
+        </button>
+        <button class="nav-btn" data-tab="monthly">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Monthly
+        </button>
+        <button class="nav-btn" data-tab="guide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Guide &amp; Data
+        </button>
+        <button class="nav-btn nav-print" id="btnTopPrint" title="Print current tab">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Print
+        </button>
+      </nav>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <main class="container">
 
-      <!-- Left Column: Inputs (7 cols) -->
-      <div class="lg:col-span-7 space-y-6">
+    <!-- ==================== TAB 1: CALCULATOR ==================== -->
+    <section id="tab-calc" class="tab-panel active">
+      <div class="stack">
+        <!-- Product Switcher -->
+        <div class="prod-bar">
+          <div class="pill-row" id="productPills"></div>
+          <div class="btn-group">
+            <button class="btn btn-primary btn-sm" id="btnAddProduct">+ New Product</button>
+            <button class="btn btn-sm" id="btnDupProduct">Duplicate</button>
+            <button class="btn btn-danger btn-sm" id="btnDelProduct">Delete</button>
+          </div>
+        </div>
 
-        <!-- Product & Batch Setup -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-          <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs flex items-center justify-center">0</span>
-            Product & Batch Yield
-          </h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Product Name</label>
-              <input type="text" id="productName" value="Tapsilog" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Batch Yield (Servings / Plates)</label>
-              <input type="number" id="batchYield" value="20" min="1" step="1" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+        <!-- Product Settings & Summary -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-hd">Product &amp; Tax Settings</div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="pName">Product Name</label>
+                  <input type="text" id="pName" class="inp" placeholder="e.g., Iced Spanish Latte">
+                </div>
+                <div class="field">
+                  <label for="pCategory">Category</label>
+                  <select id="pCategory" class="inp">
+                    <option value="Beverage">Beverage</option>
+                    <option value="Food">Food</option>
+                    <option value="Combo / Add-on">Combo / Add-on</option>
+                    <option value="Dessert">Dessert</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="pVatReg">VAT Registered?</label>
+                  <select id="pVatReg" class="inp">
+                    <option value="yes">Yes (VAT-Inclusive)</option>
+                    <option value="no">No (Non-VAT)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="pVatRate">VAT Rate (%)</label>
+                  <input type="number" id="pVatRate" class="inp input-right num" step="0.1" min="0" max="100">
+                </div>
+                <div class="field">
+                  <label for="pDiscRate">Discount (%)</label>
+                  <input type="number" id="pDiscRate" class="inp input-right num" step="0.1" min="0" max="100">
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="pDiscBasis">Discount Basis (PH Rule)</label>
+                  <select id="pDiscBasis" class="inp">
+                    <option value="vat-exempt">VAT-Exempt (SC/PWD) — Removes VAT before discount</option>
+                    <option value="regular">Regular Promo — Discount off selling price</option>
+                  </select>
+                </div>
+              </div>
             </div>
           </div>
-        </section>
 
-        <!-- Step 1: Ingredients -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center">1</span>
-              Ingredients (<span class="italic font-normal text-slate-600">Sangkap</span>)
-            </h2>
-            <span class="text-xs font-semibold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full border border-emerald-200">
-              Per Plate: <span id="ingredientUnitBadge">₱70.00</span>
-            </span>
+          <div class="card">
+            <div class="card-hd">Cost Per Order Summary</div>
+            <div class="card-body">
+              <div class="kv-row">
+                <span class="lbl">Total Ingredients Cost</span>
+                <span class="val" id="sumIngCost">₱0.00</span>
+              </div>
+              <div class="kv-row">
+                <span class="lbl">Total Packaging Cost</span>
+                <span class="val" id="sumPkgCost">₱0.00</span>
+              </div>
+              <div class="kv-row">
+                <label class="lbl" for="pOtherCost">Wastage / Other Cost per Order (₱)</label>
+                <div class="price-input-box">
+                  <span>₱</span>
+                  <input type="number" id="pOtherCost" class="inp input-right num" step="0.5" min="0">
+                </div>
+              </div>
+              <div class="kv-row sub">
+                <span class="lbl">Active Selling Price (Card 3)</span>
+                <span class="val" id="sumCustomPrice">₱0.00</span>
+              </div>
+              <div class="kv-row sub">
+                <span class="lbl">Food / Drink Cost % (Excl. VAT)</span>
+                <span class="val" id="sumCostPct">0.00%</span>
+              </div>
+              <div class="kv-row total">
+                <span class="lbl">COST PER ORDER</span>
+                <span class="val" id="sumTotalCost">₱0.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Pricing Cards -->
+        <div class="grid-3">
+          <!-- Card 1: Target Markup % -->
+          <div class="card">
+            <div class="card-hd mint">
+              <span>Target Markup %</span>
+              <button class="btn btn-sm no-print" id="btnApplyMarkup" title="Use this selling price in Card 3">Apply</button>
+            </div>
+            <div class="card-body" id="cardMarkup"></div>
           </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
+          <!-- Card 2: Target Margin % -->
+          <div class="card">
+            <div class="card-hd mint">
+              <span>Target Margin %</span>
+              <button class="btn btn-sm no-print" id="btnApplyMargin" title="Use this selling price in Card 3">Apply</button>
+            </div>
+            <div class="card-body" id="cardMargin"></div>
+          </div>
+
+          <!-- Card 3: Custom Selling Price (Featured) -->
+          <div class="card card-featured">
+            <div class="card-hd">
+              <span>Custom Selling Price</span>
+              <span style="font-size:10px;background:var(--orange);padding:2px 8px;border-radius:999px;">LINKED</span>
+            </div>
+            <div class="card-body" id="cardCustom"></div>
+          </div>
+        </div>
+
+        <!-- Ingredients & Packaging Tables -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-hd">
+              <span>Ingredients</span>
+              <button class="btn btn-sm no-print" style="background:#fff;color:var(--green-dark);border:0;" id="btnAddRecipeIng">+ Add Row</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="min-width:155px;">Item</th>
+                    <th class="r" style="width:74px;">Qty</th>
+                    <th class="c" style="width:46px;">Unit</th>
+                    <th class="r" style="width:78px;">Unit Cost</th>
+                    <th class="r" style="width:82px;">Cost</th>
+                    <th style="width:32px;" class="no-print"></th>
+                  </tr>
+                </thead>
+                <tbody id="recipeIngBody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="4">TOTAL INGREDIENTS COST</td>
+                    <td class="r num" id="footIngCost">₱0.00</td>
+                    <td class="no-print"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <span>Packaging</span>
+              <button class="btn btn-sm no-print" style="background:#fff;color:var(--green-dark);border:0;" id="btnAddRecipePkg">+ Add Row</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="min-width:155px;">Item</th>
+                    <th class="r" style="width:74px;">Qty</th>
+                    <th class="c" style="width:46px;">Unit</th>
+                    <th class="r" style="width:78px;">Unit Cost</th>
+                    <th class="r" style="width:82px;">Cost</th>
+                    <th style="width:32px;" class="no-print"></th>
+                  </tr>
+                </thead>
+                <tbody id="recipePkgBody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="4">TOTAL PACKAGING COST</td>
+                    <td class="r num" id="footPkgCost">₱0.00</td>
+                    <td class="no-print"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SUPPLY LIST ==================== -->
+    <section id="tab-supply" class="tab-panel">
+      <div class="stack">
+        <div class="card">
+          <div class="card-body search-bar">
+            <div class="search-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="supplySearch" placeholder="Search ingredients or packaging...">
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-primary btn-sm" id="btnAddSupplyIng">+ Add Ingredient</button>
+              <button class="btn btn-orange btn-sm" id="btnAddSupplyPkg">+ Add Packaging</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-hd">
+              <span>Ingredients Master</span>
+              <span id="countIng" style="font-size:11px;opacity:0.9;">0 items</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="min-width:140px;">Item</th>
+                    <th style="width:68px;">Unit</th>
+                    <th class="r" style="width:92px;">Pack Price</th>
+                    <th class="r" style="width:74px;">Size</th>
+                    <th class="r" style="width:82px;">Unit Cost</th>
+                    <th style="min-width:90px;">Notes</th>
+                    <th style="width:30px;" class="no-print"></th>
+                  </tr>
+                </thead>
+                <tbody id="supplyIngBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <span>Packaging Master</span>
+              <span id="countPkg" style="font-size:11px;opacity:0.9;">0 items</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="min-width:140px;">Item</th>
+                    <th style="width:68px;">Unit</th>
+                    <th class="r" style="width:92px;">Pack Price</th>
+                    <th class="r" style="width:74px;">Size</th>
+                    <th class="r" style="width:82px;">Unit Cost</th>
+                    <th style="min-width:90px;">Notes</th>
+                    <th style="width:30px;" class="no-print"></th>
+                  </tr>
+                </thead>
+                <tbody id="supplyPkgBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MONTHLY PROJECTION ==================== -->
+    <section id="tab-monthly" class="tab-panel">
+      <div class="stack">
+        <div class="pillar-row">
+          <span class="pillar-badge">Project Profit</span>
+          <span class="pillar-badge">Estimate Orders</span>
+          <span class="pillar-badge">Plan Monthly Sales</span>
+        </div>
+
+        <div class="grid-2">
+          <!-- Hero Projection Card -->
+          <div class="card card-featured">
+            <div class="card-hd">Monthly Profit Projection</div>
+            <div class="card-body">
+              <div class="proj-line">
+                <div>
+                  <div class="proj-title">GROSS SALES</div>
+                  <div class="proj-sub">Less: VAT</div>
+                </div>
+                <div>
+                  <div class="proj-amt" id="mGrossSales">₱0.00</div>
+                  <div class="proj-amt-sub" id="mVat">(₱0.00)</div>
+                </div>
+              </div>
+              <div class="proj-line">
+                <div>
+                  <div class="proj-title">NET SALES</div>
+                  <div class="proj-sub">Less: Cost of Goods Sold</div>
+                </div>
+                <div>
+                  <div class="proj-amt" id="mNetSales">₱0.00</div>
+                  <div class="proj-amt-sub" id="mCogs">(₱0.00)</div>
+                </div>
+              </div>
+              <div class="proj-line">
+                <div>
+                  <div class="proj-title">GROSS PROFIT</div>
+                  <div class="proj-sub">Less: Monthly OPEX</div>
+                </div>
+                <div>
+                  <div class="proj-amt" id="mGrossProfit">₱0.00</div>
+                  <div class="proj-amt-sub" id="mOpex">(₱0.00)</div>
+                </div>
+              </div>
+              <div class="proj-net">
+                <div>
+                  <div class="proj-title">NET PROFIT</div>
+                  <div class="proj-sub">Net Profit Margin</div>
+                </div>
+                <div>
+                  <div class="proj-amt" id="mNetProfit">₱0.00</div>
+                  <div class="proj-margin" id="mNetMargin">0.00%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Break-Even & KPIs -->
+          <div class="card">
+            <div class="card-hd">Break-Even &amp; Planning KPIs</div>
+            <div class="card-body">
+              <div class="kv-row">
+                <label class="lbl" for="opDays">Operating Days / Month</label>
+                <div class="price-input-box" style="width:90px;">
+                  <input type="number" id="opDays" class="inp input-right num" min="1" max="31" step="1">
+                </div>
+              </div>
+              <div class="kv-row">
+                <span class="lbl">Total Monthly Orders</span>
+                <span class="val" id="kpiOrders">0</span>
+              </div>
+              <div class="kv-row">
+                <span class="lbl">Avg. Orders / Day</span>
+                <span class="val" id="kpiOrdersDay">0.0</span>
+              </div>
+              <div class="kv-row">
+                <span class="lbl">Blended Gross Margin %</span>
+                <span class="val" id="kpiBlendedMargin">0.00%</span>
+              </div>
+              <div class="kv-row">
+                <span class="lbl">Break-Even Net Sales / Month</span>
+                <span class="val" id="kpiBeNet">₱0.00</span>
+              </div>
+              <div class="kv-row highlight">
+                <span class="lbl">Break-Even Gross Sales / Month</span>
+                <span class="val" id="kpiBeGross">₱0.00</span>
+              </div>
+              <div class="kv-row total">
+                <span class="lbl">DAILY SALES TARGET (GROSS)</span>
+                <span class="val" id="kpiBeDaily">₱0.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Estimator Table -->
+        <div class="card">
+          <div class="card-hd">
+            <span>Estimate Orders &amp; Plan Monthly Sales</span>
+            <span style="font-size:11px;opacity:0.9;">Linked to Card 3 (Custom Price)</span>
+          </div>
+          <div class="table-wrap">
+            <table>
               <thead>
-                <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
-                  <th class="pb-2 font-semibold">Ingredient / Item</th>
-                  <th class="pb-2 font-semibold w-32 text-right">Batch Cost (₱)</th>
-                  <th class="pb-2 w-10"></th>
+                <tr>
+                  <th style="min-width:150px;">Product</th>
+                  <th class="c">VAT?</th>
+                  <th class="r">Price</th>
+                  <th class="r">Ex-VAT</th>
+                  <th class="r">Cost</th>
+                  <th class="r">Profit</th>
+                  <th class="r">Margin</th>
+                  <th class="r" style="width:94px;">Orders/Mo</th>
+                  <th class="r">Orders/Day</th>
+                  <th class="r">Gross Sales</th>
+                  <th class="r">VAT</th>
+                  <th class="r">Net Sales</th>
+                  <th class="r">COGS</th>
+                  <th class="r">Gross Profit</th>
                 </tr>
               </thead>
-              <tbody id="ingredientsList" class="divide-y divide-slate-100"></tbody>
+              <tbody id="monthlyOrdersBody"></tbody>
+              <tfoot id="monthlyOrdersFoot"></tfoot>
             </table>
           </div>
+        </div>
 
-          <div class="mt-4 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
-            <button id="addIngredientBtn" class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-2 rounded-lg transition">
-              + Add Ingredient
-            </button>
-            <div class="text-sm text-slate-600">
-              Total Batch Ingredients: <strong id="ingredientBatchTotal" class="text-slate-900">₱1,390.00</strong>
+        <!-- OPEX + Chart -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-hd">
+              <span>Monthly OPEX Breakdown</span>
+              <button class="btn btn-sm no-print" style="background:#fff;color:var(--green-dark);border:0;" id="btnAddOpex">+ Add Expense</button>
             </div>
-          </div>
-        </section>
-
-        <!-- Steps 2 to 5: Packaging, Gas, Labor, Fare -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
-          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center">2–5</span>
-            Packaging, Overhead, Your Salary & Fare
-          </h2>
-
-          <!-- Step 2: Packaging -->
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-sm font-bold text-slate-800">Step 2: Packaging (Per Unit)</span>
-              <span class="text-xs font-semibold text-slate-600">Unit Cost: <strong id="packagingUnitDisplay" class="text-slate-900">₱8.00</strong></span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs text-slate-500 mb-1">Clamshell / Box (₱)</label>
-                <input type="number" id="pkgBox" value="6" min="0" step="0.5" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm">
-              </div>
-              <div>
-                <label class="block text-xs text-slate-500 mb-1">Spoon, Fork & Tissue (₱)</label>
-                <input type="number" id="pkgUtensils" value="2" min="0" step="0.5" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm">
-              </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="min-width:140px;">Expense Category</th>
+                    <th class="r" style="width:110px;">Amount (₱)</th>
+                    <th class="r" style="width:68px;">Share</th>
+                    <th style="min-width:95px;">Notes</th>
+                    <th style="width:30px;" class="no-print"></th>
+                  </tr>
+                </thead>
+                <tbody id="opexBody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td>TOTAL MONTHLY OPEX</td>
+                    <td class="r num" id="footOpex">₱0.00</td>
+                    <td class="r num">100.0%</td>
+                    <td colspan="2"></td>
+                  </tr>
+                </tfoot>
+              </table>
             </div>
           </div>
 
-          <!-- Step 3: Gas & Electricity -->
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-sm font-bold text-slate-800">Step 3: Gas & Electricity (Batch)</span>
-              <span class="text-xs font-semibold text-slate-600">Unit Cost: <strong id="gasUnitDisplay" class="text-slate-900">₱4.00</strong></span>
-            </div>
-            <div>
-              <label class="block text-xs text-slate-500 mb-1">Total Gas / Utility Cost for this Batch (₱)</label>
-              <input type="number" id="gasBatch" value="80" min="0" step="1" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm">
+          <div class="card">
+            <div class="card-hd">Monthly P&amp;L Breakdown Chart</div>
+            <div class="card-body">
+              <div class="chart-box" id="pnlChart"></div>
             </div>
           </div>
-
-          <!-- Step 4: Your Salary -->
-          <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-200/80">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-sm font-bold text-slate-800">Step 4: Your Salary (<span class="italic font-normal">Sweldo Mo</span>)</span>
-              <span class="text-xs font-semibold text-amber-800">Unit Cost: <strong id="laborUnitDisplay">₱15.00</strong></span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs text-slate-600 mb-1">Hours Worked on Batch</label>
-                <input type="number" id="laborHours" value="3" min="0" step="0.5" class="w-full rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm">
-              </div>
-              <div>
-                <label class="block text-xs text-slate-600 mb-1">Your Hourly Rate (₱/hr)</label>
-                <input type="number" id="laborRate" value="100" min="0" step="5" class="w-full rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm">
-              </div>
-            </div>
-          </div>
-
-          <!-- Step 5: Fare / Delivery -->
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-sm font-bold text-slate-800">Step 5: Fare / Market Trip (<span class="italic font-normal">Pamasahe</span>)</span>
-              <span class="text-xs font-semibold text-slate-600">Unit Cost: <strong id="fareUnitDisplay" class="text-slate-900">₱5.00</strong></span>
-            </div>
-            <div>
-              <label class="block text-xs text-slate-500 mb-1">Total Round-Trip Fare / Delivery for Batch (₱)</label>
-              <input type="number" id="fareBatch" value="100" min="0" step="5" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm">
-            </div>
-          </div>
-        </section>
-
-        <!-- Steps 6, 7 & 8: Wastage, Profit Margin, Market Comparison -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
-          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center">6–8</span>
-            Wastage Buffer, Profit Margin & Market Check
-          </h2>
-
-          <!-- Step 6: Wastage -->
-          <div>
-            <div class="flex justify-between text-sm mb-1">
-              <label class="font-bold text-slate-800">Step 6: Wastage / Spoilage Allowance</label>
-              <span class="font-bold text-emerald-700"><span id="wastagePctLabel">10</span>% (+<span id="wastageAmtLabel">₱10.00</span>/unit)</span>
-            </div>
-            <input type="range" id="wastagePct" min="0" max="30" value="10" step="1" class="w-full accent-emerald-600">
-            <p class="text-xs text-slate-500 mt-1">Covers burnt food, spilled sauce, or unsold items.</p>
-          </div>
-
-          <!-- Step 7: Target Profit Margin -->
-          <div class="pt-3 border-t border-slate-100">
-            <div class="flex justify-between text-sm mb-1">
-              <label class="font-bold text-slate-800">Step 7: Target Profit Margin</label>
-              <span class="font-bold text-emerald-700"><span id="marginPctLabel">40</span>%</span>
-            </div>
-            <input type="range" id="marginPct" min="5" max="75" value="40" step="1" class="w-full accent-emerald-600">
-            <div class="flex gap-2 mt-2">
-              <button type="button" data-margin="30" class="margin-preset text-xs px-2.5 py-1 rounded-md border border-slate-300 hover:bg-slate-100 font-medium">30% Competitive</button>
-              <button type="button" data-margin="40" class="margin-preset text-xs px-2.5 py-1 rounded-md border border-emerald-500 bg-emerald-50 text-emerald-800 font-semibold">40% Video Default</button>
-              <button type="button" data-margin="50" class="margin-preset text-xs px-2.5 py-1 rounded-md border border-slate-300 hover:bg-slate-100 font-medium">50% Premium</button>
-            </div>
-          </div>
-
-          <!-- Step 8: Market Comparison -->
-          <div class="pt-3 border-t border-slate-100">
-            <label class="block text-sm font-bold text-slate-800 mb-2">Step 8: Local Competitor Price Range (₱)</label>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs text-slate-500 mb-1">Lowest Competitor (₱)</label>
-                <input type="number" id="compLow" value="150" min="0" step="5" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
-              </div>
-              <div>
-                <label class="block text-xs text-slate-500 mb-1">Highest Competitor (₱)</label>
-                <input type="number" id="compHigh" value="170" min="0" step="5" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
-              </div>
-            </div>
-          </div>
-        </section>
-
+        </div>
       </div>
+    </section>
 
-      <!-- Right Column: Live Receipt & Breakdown Dashboard (5 cols) -->
-      <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
+    <!-- ==================== TAB 4: GUIDE & DATA ==================== -->
+    <section id="tab-guide" class="tab-panel">
+      <div class="stack">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-hd">How to Use (5 Quick Steps)</div>
+            <div class="card-body stack" style="gap:14px;">
+              <ol class="step-list">
+                <li class="step-item"><span class="step-num">1</span><span>Go to <strong>Supply List</strong> and enter your actual bulk pack prices and sizes. Unit cost updates automatically across every recipe.</span></li>
+                <li class="step-item"><span class="step-num">2</span><span>Open <strong>Calculator</strong>, pick a product (or tap <strong>+ New Product</strong> / <strong>Duplicate</strong>), and set VAT and Discount settings.</span></li>
+                <li class="step-item"><span class="step-num">3</span><span>Choose <strong>Ingredients</strong> and <strong>Packaging</strong> from dropdown menus and type recipe quantities per order.</span></li>
+                <li class="step-item"><span class="step-num">4</span><span>Compare <strong>Target Markup %</strong>, <strong>Target Margin %</strong>, and <strong>Custom Selling Price</strong>. Tap <strong>Apply</strong> on Card 1 or 2 to push a suggested price into Card 3.</span></li>
+                <li class="step-item"><span class="step-num">5</span><span>Switch to <strong>Monthly</strong>, enter expected orders per month and OPEX expenses, and check your <strong>Net Profit</strong> and <strong>Break-Even Sales Target</strong>.</span></li>
+              </ol>
 
-        <!-- Main Price Card -->
-        <div class="bg-slate-900 text-white rounded-2xl shadow-lg p-6 border border-slate-800">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Recommended Selling Price</span>
-            <span id="summaryProductBadge" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full">Tapsilog</span>
+              <div class="note-box">
+                <strong>Philippine Discount Rules:</strong> Toggle <em>Discount Basis</em> between <strong>VAT-Exempt (SC/PWD)</strong> — which removes 12% VAT first before applying the 20% discount — and <strong>Regular Promo</strong>, which deducts the discount directly from the selling price.
+              </div>
+            </div>
           </div>
 
-          <div class="mt-3 flex items-baseline gap-3">
-            <span id="finalSellingPrice" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">₱187</span>
-            <span class="text-sm text-slate-400">per plate / unit</span>
-          </div>
+          <div class="card">
+            <div class="card-hd">Color Legend &amp; Data Backup</div>
+            <div class="card-body stack" style="gap:14px;">
+              <div class="legend-grid">
+                <div class="swatch-box"><span class="swatch" style="background:var(--yellow);border-color:var(--yellow-border);"></span><span><strong>Yellow Inputs</strong> — Edit freely</span></div>
+                <div class="swatch-box"><span class="swatch" style="background:var(--mint);"></span><span><strong>Mint Highlights</strong> — Live totals</span></div>
+                <div class="swatch-box"><span class="swatch" style="background:var(--green);"></span><span><strong>Forest Green</strong> — Main headers</span></div>
+                <div class="swatch-box"><span class="swatch" style="background:var(--orange);"></span><span><strong>Orange Badges</strong> — Key actions</span></div>
+              </div>
 
-          <p class="text-xs text-slate-400 mt-2 font-mono">
-            Formula: Total Cost (<span id="formulaCost">₱112</span>) ÷ (1 − <span id="formulaMargin">0.40</span>)
-          </p>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+                <span class="status-pill"><span class="status-dot"></span>Auto-Saved on Device</span>
+                <span class="status-pill" id="swStatus"><span class="status-dot" style="background:var(--orange);"></span>Offline Ready Check...</span>
+              </div>
 
-          <!-- Market Alert Banner -->
-          <div id="marketAlert" class="mt-4 p-3 rounded-xl text-xs leading-relaxed border"></div>
+              <div class="btn-group">
+                <button class="btn btn-primary" id="btnExportJson">Export Backup (.json)</button>
+                <button class="btn" id="btnImportJson">Import Backup (.json)</button>
+                <input type="file" id="importFile" accept="application/json,.json" style="display:none;">
+                <button class="btn" id="btnExportCsv">Export Monthly CSV</button>
+                <button class="btn" id="btnPrintReport">Print / Save PDF</button>
+                <button class="btn btn-orange" id="btnInstallApp" style="display:none;">Install App</button>
+                <button class="btn btn-danger" id="btnResetData">Reset Sample Data</button>
+              </div>
 
-          <!-- Stacked Cost vs Profit Bar -->
-          <div class="mt-5">
-            <div class="flex justify-between text-xs text-slate-400 mb-1.5">
-              <span>Where Every Peso Goes</span>
-              <span id="costVsProfitRatio">60% Cost • 40% Profit</span>
+              <p style="margin:0;font-size:12px;color:var(--muted);">
+                All data stays privately on your device inside browser storage (<code>localStorage</code>). Use <strong>Export Backup (.json)</strong> periodically if you plan to clear browser data or move to another phone/laptop.
+              </p>
             </div>
-            <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden flex">
-              <div id="barIngredients" class="bg-emerald-500 h-full transition-all" title="Ingredients"></div>
-              <div id="barOverhead" class="bg-sky-400 h-full transition-all" title="Packaging, Gas & Fare"></div>
-              <div id="barLabor" class="bg-amber-400 h-full transition-all" title="Your Salary"></div>
-              <div id="barWastage" class="bg-rose-400 h-full transition-all" title="Wastage"></div>
-              <div id="barProfit" class="bg-indigo-500 h-full transition-all" title="Net Profit"></div>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5 mt-2.5 text-[11px] text-slate-300">
-              <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Ingredients</div>
-              <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-400"></span>Pkg/Gas/Fare</div>
-              <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Your Salary</div>
-              <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-400"></span>Wastage</div>
-              <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Net Profit</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Per-Unit Cost Receipt -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Per-Unit Cost Breakdown</h3>
-          <dl class="space-y-2 text-sm">
-            <div class="flex justify-between">
-              <dt class="text-slate-600">1. Ingredients (<span class="italic">Sangkap</span>)</dt>
-              <dd id="recIngredients" class="font-semibold text-slate-900">₱70.00</dd>
-            </div>
-            <div class="flex justify-between">
-              <dt class="text-slate-600">2. Packaging</dt>
-              <dd id="recPackaging" class="font-semibold text-slate-900">₱8.00</dd>
-            </div>
-            <div class="flex justify-between">
-              <dt class="text-slate-600">3. Gas & Electricity</dt>
-              <dd id="recGas" class="font-semibold text-slate-900">₱4.00</dd>
-            </div>
-            <div class="flex justify-between">
-              <dt class="text-slate-600">4. Your Salary (<span class="italic">Sweldo Mo</span>)</dt>
-              <dd id="recLabor" class="font-semibold text-amber-700">₱15.00</dd>
-            </div>
-            <div class="flex justify-between">
-              <dt class="text-slate-600">5. Fare (<span class="italic">Pamasahe</span>)</dt>
-              <dd id="recFare" class="font-semibold text-slate-900">₱5.00</dd>
-            </div>
-            <div class="flex justify-between pt-2 border-t border-slate-200 font-semibold">
-              <dt class="text-slate-800">Base Cost per Unit</dt>
-              <dd id="recBaseCost" class="text-slate-900">₱102.00</dd>
-            </div>
-            <div class="flex justify-between">
-              <dt class="text-slate-600">6. Wastage Allowance (<span id="recWastagePct">10</span>%)</dt>
-              <dd id="recWastage" class="font-semibold text-rose-600">+₱10.00</dd>
-            </div>
-            <div class="flex justify-between pt-2 border-t border-slate-200 text-base font-bold">
-              <dt class="text-slate-900">Total Cost per Unit</dt>
-              <dd id="recTotalCost" class="text-slate-900">₱112.00</dd>
-            </div>
-            <div class="flex justify-between text-emerald-700 font-bold pt-1">
-              <dt>Net Profit per Unit</dt>
-              <dd id="recUnitProfit">+₱75.00</dd>
-            </div>
-          </dl>
-        </div>
-
-        <!-- Batch Earnings Summary -->
-        <div class="bg-emerald-50 rounded-2xl border border-emerald-200 p-5">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-3">
-            Batch Summary (<span id="batchCountLabel">20</span> Plates Sold)
-          </h3>
-          <div class="grid grid-cols-2 gap-3 text-sm">
-            <div class="bg-white p-3 rounded-xl border border-emerald-100">
-              <span class="block text-xs text-slate-500">Gross Revenue</span>
-              <strong id="batchRevenue" class="text-base font-bold text-slate-900">₱3,740.00</strong>
-            </div>
-            <div class="bg-white p-3 rounded-xl border border-emerald-100">
-              <span class="block text-xs text-slate-500">Net Business Profit</span>
-              <strong id="batchNetProfit" class="text-base font-bold text-emerald-700">₱1,500.00</strong>
-            </div>
-          </div>
-          <div class="mt-3 bg-emerald-600 text-white p-3.5 rounded-xl flex items-center justify-between">
-            <div>
-              <span class="block text-xs text-emerald-100">Total Owner Take-Home</span>
-              <span class="text-[11px] text-emerald-200">Net Profit + Your Salary</span>
-            </div>
-            <strong id="batchTakeHome" class="text-xl font-extrabold">₱1,800.00</strong>
           </div>
         </div>
-
       </div>
-    </div>
+    </section>
+
   </main>
 
-  <script>
-    const DEFA="fareBatch" value="100" min="0" step="5" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm">
-            </div>
-          </div>
-        </section>
-
-        <!-- Steps 6, 7 & 8: Wastage, Profit Margin, Market Comparison -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
-          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center">6–8</span>
-            Wastage Buffer, Profit Margin & Market Check
-          </h2>
-
-          <!-- Step 6: Wastage -->
-          <div>
-            <div class="flex justify-between text-sm mb-1">
-              <label class="font-bold text-slate-800">Step 6: Wastage / Spoilage Allowance</label>
-              <span class="font-bold text-emerald-700"><span id="wastagePctLabel">10</span>% (+<span id="wastageAmtLabel">₱10.00</span>/unit)</span>
-            </div>
-            <input type="range" id="wastagePct" min="0" max="30" value="10" step="1" class="w-full accent-emerald-600">
-            <p class="text-xs text-slate-500 mt-1">Covers burnt food, spilled sauce, or unsold items.</p>
-          </div>
-
-          <!-- Step 7: Target Profit Margin -->
-          <div class="pt-3 border-t border-slate-100">
-            <div class="flex justify-between text-sm mb-1">
-              <label class="font-bold text-slate-800">Step 7: Target Profit Margin</label>
-              <span class="font-bold text-emerald-700"><span id="marginPctLabel">40</span>%</span>
-            </div>
-            <input type="range" id="marginPct" min="5" max="75" value="40" step="1" class="w-full accent-emerald-600">
-            <div class="flex gap-2 mt-2">
-              <button type="button" data-margin="30" class="margin-preset text-xs px-2.5 py-1 rounded-md border border-slate-300 hover:bg-slate-100 font-medium">30% Competitive</button>
-              <button type="button" data-margin="40" class="margin-preset text-xs px-2.5 py-1 rounded-md border border-emerald-500 bg-emerald-50 text-emerald-800 font-semibold">40% Video Default</button>
-              <button type="button" data-margin="50" class="margin-preset text-xs px-2.5 py-1 rounded-md border border-slate-300 hover:bg-slate-100 font-medium">50% Premium</button>
-            </div>
-          </div>
-
-          <!-- Step 8: Market Comparison -->
-          <div class="pt-3 border-t border-slate-100">
-            <label class="block text-sm font-bold text-slate-800 mb-2">Step 8: Local Competitor Price Range (₱)</label>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs text-slate-500 mb-1">Lowest Competitor (₱)</label>
-                <input type="number" id="compLow" value="150" min="0" step="5" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
-              </div>
-              <div>
-                <label class="block text-xs text-slate-500 mb-1">Highest Competitor (₱)</label>
-                <input type="number" id="compHigh" value="170" min="0" step="5" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
-              </div>
-            </div>
-          </div>
-        </section>
-
-      </div>
-
-      <!-- Right Column: Live Receipt & Breakdown Dashboard (5 cols) -->
-      <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
-
-        <!-- Main Price Card -->
-        <div class="bg-slate-900 text-white rounded-2xl shadow-lg p-6 border border-slate-800">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Recommended Selling Price</span>
-            <span id="summaryProductBadge" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full">Tapsilog</span>
-          </div>
-
-          <div class="mt-3 flex items-baseline gap-3">
-            <span id="finalSellingPrice" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">₱187</span>
-            <span class="text-sm text-slate-400">per plate / unit</span>
-          </div>
-
-          <p class="text-xs text-slate-400 mt-2 font-mono">
-            Formula: Total Cost (<span id="formulaCost">₱112</span>) ÷ (1 − <span id="formulaMargin">0.40</span>)
-          </p>
-
-          <!-- Market Alert Banner -->
-          <div id="marketAlert" class="mt-4 p-3 rounded-xl text-xs leading-relaxed border"></div>
-
-          <!-- Stacked Cost vs Profit Bar -->
-          <div class="mt-5">
-            <div class="flex justify-between text-xs text-slate-400 mb-1.5">
-              <span>Where Every Peso Goes</span>
-              <span id="costVsProfitRatio">60% Cost • 40% Profit</span>
-            </div>
-            <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden flex">
-              <div id="barIngredients" class="bg-emerald-500 h-full transition-all" title="Ingredients"></div>
-              <div id="barOverhead" class="bg-sky-400 h-full transition-all" title="Packaging, Gas & Fare"></div>
-              <div id="barLabor" class="bg-amber-400 h-full transition-all" title="Your Salary"></div>
-              <div id="barWastage" class="bg-rose-400 h-full transition-all" title="Wastage"></div>
-              <div id="barProfit" class="bg-indigo-500 h-full transition-all" title="Net Profit"></div>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5 mt-2.5 text-[11px] text-slate-300">
-              <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Ingredients</div>
-              <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-400"></span>Pkg/Gas/Fare</div>
-              <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Your Salary</div>
-              <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-400"></span>Wastage</div>
-              <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Net Profit</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Per-Unit Cost Receipt -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Per-Unit Cost Breakdown</h3>
-          <dl class="space-y-2 text-sm">
-            <div class="flex justify-between">
-              <dt class="text-slate-600">1. Ingredients (<span class="italic">Sangkap</span>)</dt>
-              <dd id="recIngredients" class="font-semibold text-slate-900">₱70.00</dd>
-            </div>
-            <div class="flex justify-between">
-              <dt class="text-slate-600">2. Packaging</dt>
-              <dd id="recPackaging" class="font-semibold text-slate-900">₱8.00</dd>
-            </div>
-            <div class="flex justify-between">
-              <dt class="text-slate-600">3. Gas & Electricity</dt>
-              <dd id="recGas" class="font-semibold text-slate-900">₱4.00</dd>
-            </div>
-            <div class="flex justify-between">
-              <dt class="text-slate-600">4. Your Salary (<span class="italic">Sweldo Mo</span>)</dt>
-              <dd id="recLabor" class="font-semibold text-amber-700">₱15.00</dd>
-            </div>
-            <div class="flex justify-between">
-              <dt class="text-slate-600">5. Fare (<span class="italic">Pamasahe</span>)</dt>
-              <dd id="recFare" class="font-semibold text-slate-900">₱5.00</dd>
-            </div>
-            <div class="flex justify-between pt-2 border-t border-slate-200 font-semibold">
-              <dt class="text-slate-800">Base Cost per Unit</dt>
-              <dd id="recBaseCost" class="text-slate-900">₱102.00</dd>
-            </div>
-            <div class="flex justify-between">
-              <dt class="text-slate-600">6. Wastage Allowance (<span id="recWastagePct">10</span>%)</dt>
-              <dd id="recWastage" class="font-semibold text-rose-600">+₱10.00</dd>
-            </div>
-            <div class="flex justify-between pt-2 border-t border-slate-200 text-base font-bold">
-              <dt class="text-slate-900">Total Cost per Unit</dt>
-              <dd id="recTotalCost" class="text-slate-900">₱112.00</dd>
-            </div>
-            <div class="flex justify-between text-emerald-700 font-bold pt-1">
-              <dt>Net Profit per Unit</dt>
-              <dd id="recUnitProfit">+₱75.00</dd>
-            </div>
-          </dl>
-        </div>
-
-        <!-- Batch Earnings Summary -->
-        <div class="bg-emerald-50 rounded-2xl border border-emerald-200 p-5">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-3">
-            Batch Summary (<span id="batchCountLabel">20</span> Plates Sold)
-          </h3>
-          <div class="grid grid-cols-2 gap-3 text-sm">
-            <div class="bg-white p-3 rounded-xl border border-emerald-100">
-              <span class="block text-xs text-slate-500">Gross Revenue</span>
-              <strong id="batchRevenue" class="text-base font-bold text-slate-900">₱3,740.00</strong>
-            </div>
-            <div class="bg-white p-3 rounded-xl border border-emerald-100">
-              <span class="block text-xs text-slate-500">Net Business Profit</span>
-              <strong id="batchNetProfit" class="text-base font-bold text-emerald-700">₱1,500.00</strong>
-            </div>
-          </div>
-          <div class="mt-3 bg-emerald-600 text-white p-3.5 rounded-xl flex items-center justify-between">
-            <div>
-              <span class="block text-xs text-emerald-100">Total Owner Take-Home</span>
-              <span class="text-[11px] text-emerald-200">Net Profit + Your Salary</span>
-            </div>
-            <strong id="batchTakeHome" class="text-xl font-extrabold">₱1,800.00</strong>
-          </div>
-        </div>
-
-      </div>
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <div class="mobile-nav-inner">
+      <button class="mnav-btn active" data-tab="calc">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="11" r="1"/><circle cx="16" cy="11" r="1"/><circle cx="8" cy="15" r="1"/><circle cx="12" cy="15" r="1"/><circle cx="16" cy="15" r="1"/></svg>
+        Calculator
+      </button>
+      <button class="mnav-btn" data-tab="supply">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        Supplies
+      </button>
+      <button class="mnav-btn" data-tab="monthly">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Monthly
+      </button>
+      <button class="mnav-btn" data-tab="guide">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Guide
+      </button>
     </div>
-  </main>
+  </nav>
+
+  <!-- Custom Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-hd">
+        <span id="modalTitle">Notice</span>
+        <button class="icon-btn" style="color:#fff;" id="modalClose" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-ft" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-wrap" id="toastWrap"></div>
 
   <script>
-    const DEFAULT_INGREDIENTS = [
-      { name: 'Beef Tapa (Marinated)', cost: 750 },
-      { name: 'Rice (Sinangag / Garlic Rice)', cost: 240 },
-      { name: 'Eggs (20 pcs)', cost: 180 },
-      { name: 'Cooking Oil, Garlic & Seasonings', cost: 120 },
-      { name: 'Atchara & Vinegar Dip', cost: 100 }
-    ];
+  (function () {
+    'use strict';
 
-    let ingredients = JSON.parse(JSON.stringify(DEFAULT_INGREDIENTS));
+    const STORAGE_KEY = 'foodCostingApp_v1';
 
-    const el = (id) => document.getElementById(id);
+    function uid(prefix) {
+      return prefix + '_' + Math.random().toString(36).slice(2, 9);
+    }
 
-    function formatPeso(num, forceDecimals = false) {
-      const roundMode = el('roundVideoMode').checked;
-      if (roundMode && !forceDecimals) {
-        return '₱' + Math.round(num).toLocaleString('en-PH');
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function fmtPeso(n) {
+      const v = Number(n) || 0;
+      const abs = Math.abs(v).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return v < -0.004 ? '-₱' + abs : '₱' + abs;
+    }
+
+    function fmtParen(n) {
+      const v = Math.abs(Number(n) || 0);
+      return '(₱' + v.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ')';
+    }
+
+    function fmtUnit(n) {
+      const v = Number(n) || 0;
+      return '₱' + v.toLocaleString('en-PH', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+    }
+
+    function fmtPct(n, d = 2) {
+      return (Number(n) || 0).toFixed(d) + '%';
+    }
+
+    function fmtNum(n, d = 0) {
+      return (Number(n) || 0).toLocaleString('en-PH', { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
+
+    function getDefaultState() {
+      return {
+        version: 1,
+        activeProductId: 'prod_iced_coffee',
+        operatingDays: 30,
+        ingredientsMaster: [
+          { id: 'ing_espresso', name: 'Espresso Beans', unit: 'g', price: 900, size: 1000, notes: '1kg bag' },
+          { id: 'ing_milk', name: 'Full Cream Milk', unit: 'ml', price: 95, size: 1000, notes: '1L pack' },
+          { id: 'ing_condensed', name: 'Sweetened Condensed Milk', unit: 'ml', price: 48, size: 300, notes: '1 can' },
+          { id: 'ing_ice', name: 'Purified Ice Cubes', unit: 'g', price: 45, size: 3000, notes: '3kg bag' },
+          { id: 'ing_croissant', name: 'Butter Croissant', unit: 'pc', price: 420, size: 12, notes: 'Box of 12' },
+          { id: 'ing_ham', name: 'Sliced Cooked Ham', unit: 'g', price: 260, size: 500, notes: '500g pack' },
+          { id: 'ing_cheese', name: 'Sliced Cheddar Cheese', unit: 'pc', price: 168, size: 12, notes: '12-slice pack' },
+          { id: 'ing_lettuce', name: 'Fresh Romaine Lettuce', unit: 'g', price: 200, size: 1000, notes: '1kg fresh' },
+          { id: 'ing_tomato', name: 'Fresh Tomato', unit: 'g', price: 120, size: 1000, notes: '1kg fresh' },
+          { id: 'ing_mayo', name: 'Mayonnaise Dressing', unit: 'g', price: 180, size: 1000, notes: '1kg pouch' }
+        ],
+        packagingMaster: [
+          { id: 'pkg_cup', name: '16oz PET Cup + Lid', unit: 'pc', price: 210, size: 50, notes: 'Pack of 50' },
+          { id: 'pkg_straw', name: 'Paper Straw', unit: 'pc', price: 48, size: 100, notes: 'Pack of 100' },
+          { id: 'pkg_sleeve', name: 'Cup Sleeve / Holder', unit: 'pc', price: 65, size: 100, notes: 'Pack of 100' },
+          { id: 'pkg_napkin', name: 'Table Napkin', unit: 'pc', price: 23, size: 100, notes: 'Pack of 100' },
+          { id: 'pkg_box', name: 'Kraft Takeout Sandwich Box', unit: 'pc', price: 260, size: 50, notes: 'Pack of 50' },
+          { id: 'pkg_wax', name: 'Greaseproof Wax Paper', unit: 'pc', price: 160, size: 100, notes: 'Pack of 100' },
+          { id: 'pkg_seal', name: 'Logo Sticker Seal', unit: 'pc', price: 39, size: 100, notes: 'Pack of 100' }
+        ],
+        products: [
+          {
+            id: 'prod_iced_coffee',
+            name: 'Iced Coffee',
+            category: 'Beverage',
+            vatReg: true,
+            vatRate: 12,
+            discRate: 20,
+            discBasis: 'vat-exempt',
+            otherCost: 0,
+            targetMarkup: 150,
+            targetMargin: 60,
+            customPrice: 100,
+            monthlyOrders: 1790,
+            ingredients: [
+              { id: 'ri_1', itemId: 'ing_espresso', qty: 15 },
+              { id: 'ri_2', itemId: 'ing_milk', qty: 80 },
+              { id: 'ri_3', itemId: 'ing_condensed', qty: 15 },
+              { id: 'ri_4', itemId: 'ing_ice', qty: 140 }
+            ],
+            packaging: [
+              { id: 'rp_1', itemId: 'pkg_cup', qty: 1 },
+              { id: 'rp_2', itemId: 'pkg_straw', qty: 1 },
+              { id: 'rp_3', itemId: 'pkg_sleeve', qty: 1 },
+              { id: 'rp_4', itemId: 'pkg_napkin', qty: 1 }
+            ]
+          },
+          {
+            id: 'prod_croissant',
+            name: 'Croissant Sandwich',
+            category: 'Food',
+            vatReg: false,
+            vatRate: 12,
+            discRate: 20,
+            discBasis: 'vat-exempt',
+            otherCost: 0,
+            targetMarkup: 65,
+            targetMargin: 40,
+            customPrice: 150,
+            monthlyOrders: 600,
+            ingredients: [
+              { id: 'ri_5', itemId: 'ing_croissant', qty: 1 },
+              { id: 'ri_6', itemId: 'ing_ham', qty: 45 },
+              { id: 'ri_7', itemId: 'ing_cheese', qty: 1 },
+              { id: 'ri_8', itemId: 'ing_lettuce', qty: 20 },
+              { id: 'ri_9', itemId: 'ing_tomato', qty: 25 },
+              { id: 'ri_10', itemId: 'ing_mayo', qty: 20 }
+            ],
+            packaging: [
+              { id: 'rp_5', itemId: 'pkg_box', qty: 1 },
+              { id: 'rp_6', itemId: 'pkg_wax', qty: 1 },
+              { id: 'rp_7', itemId: 'pkg_napkin', qty: 2 },
+              { id: 'rp_8', itemId: 'pkg_seal', qty: 1 }
+            ]
+          }
+        ],
+        opex: [
+          { id: 'ox_1', name: 'Store / Stall Rent', amount: 35000, notes: 'Monthly lease' },
+          { id: 'ox_2', name: 'Staff Salaries & Benefits', amount: 42000, notes: 'Barista / kitchen crew' },
+          { id: 'ox_3', name: 'Electricity & Water', amount: 12800, notes: 'Utilities' },
+          { id: 'ox_4', name: 'Internet & POS Software', amount: 3500, notes: 'Connectivity & POS' },
+          { id: 'ox_5', name: 'Marketing & Promos', amount: 6000, notes: 'Ads & promos' },
+          { id: 'ox_6', name: 'Cleaning Supplies & Maintenance', amount: 5500, notes: 'Upkeep & sanitation' },
+          { id: 'ox_7', name: 'Permits, Licenses & Misc', amount: 3000, notes: 'Monthly reserve' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.products) || parsed.products.length === 0) return getDefaultState();
+        if (!Array.isArray(parsed.ingredientsMaster)) parsed.ingredientsMaster = [];
+        if (!Array.isArray(parsed.packagingMaster)) parsed.packagingMaster = [];
+        if (!Array.isArray(parsed.opex)) parsed.opex = [];
+        if (!parsed.products.some(p => p.id === parsed.activeProductId)) {
+          parsed.activeProductId = parsed.products[0].id;
+        }
+        return parsed;
+      } catch (e) {
+        return getDefaultState();
       }
-      return '₱' + num.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function renderIngredients() {
-      const tbody = el('ingredientsList');
-      tbody.innerHTML = '';
-      ingredients.forEach((item, index) => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="py-2 pr-2">
-            <input type="text" data-idx="${index}" class="ing-name w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm focus:outline-none focus:border-emerald-500" value="${item.name}">
-          </td>
-          <td class="py-2 pr-2">
-            <input type="number" data-idx="${index}" min="0" step="1" class="ing-cost w-full text-right rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm font-medium focus:outline-none focus:border-emerald-500" value="${item.cost}">
-          </td>
-          <td class="py-2 text-right">
-            <button type="button" data-idx="${index}" class="del-ing text-slate-400 hover:text-rose-600 p-1 rounded transition" title="Remove">&times;</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
+    let state = loadState();
+    let deferredInstallPrompt = null;
+    let activeTab = 'calc';
 
-      document.querySelectorAll('.ing-name').forEach(input => {
-        input.addEventListener('input', (e) => {
-          ingredients[e.target.dataset.idx].name = e.target.value;
-        });
-      });
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Storage full or disabled
+      }
+    }
 
-      document.querySelectorAll('.ing-cost').forEach(input => {
-        input.addEventListener('input', (e) => {
-          ingredients[e.target.dataset.idx].cost = parseFloat(e.target.value) || 0;
-          calculate();
-        });
-      });
+    function getActiveProduct() {
+      let p = state.products.find(x => x.id === state.activeProductId);
+      if (!p) {
+        p = state.products[0];
+        state.activeProductId = p.id;
+      }
+      return p;
+    }
 
-      document.querySelectorAll('.del-ing').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          ingredients.splice(e.target.dataset.idx, 1);
-          renderIngredients();
-          calculate();
+    function unitCost(item) {
+      if (!item) return 0;
+      const price = Number(item.price) || 0;
+      const size = Number(item.size) || 0;
+      return size > 0 ? price / size : 0;
+    }
+
+    function calcScenarioFromNet(netPrice, costPerOrder, vatReg, vatRate, discRate, discBasis) {
+      const vr = (Number(vatRate) || 0) / 100;
+      const dr = (Number(discRate) || 0) / 100;
+      const sellingPrice = vatReg ? netPrice * (1 + vr) : netPrice;
+      const vat = sellingPrice - netPrice;
+      const profit = netPrice - costPerOrder;
+      const impliedMargin = netPrice > 0 ? (profit / netPrice) * 100 : 0;
+      const impliedMarkup = costPerOrder > 0 ? (profit / costPerOrder) * 100 : 0;
+      const discAmt = discBasis === 'vat-exempt' ? netPrice * dr : sellingPrice * dr;
+      const discPrice = discBasis === 'vat-exempt' ? netPrice - discAmt : sellingPrice - discAmt;
+      const discProfit = discBasis === 'vat-exempt'
+        ? discPrice - costPerOrder
+        : (vatReg ? discPrice / (1 + vr) : discPrice) - costPerOrder;
+      return { sellingPrice, netPrice, vat, costPerOrder, profit, impliedMargin, impliedMarkup, discAmt, discPrice, discProfit };
+    }
+
+    function calcProduct(prod) {
+      let ingCost = 0;
+      (prod.ingredients || []).forEach(row => {
+        const item = state.ingredientsMaster.find(x => x.id === row.itemId);
+        ingCost += (Number(row.qty) || 0) * unitCost(item);
+      });
+      let pkgCost = 0;
+      (prod.packaging || []).forEach(row => {
+        const item = state.packagingMaster.find(x => x.id === row.itemId);
+        pkgCost += (Number(row.qty) || 0) * unitCost(item);
+      });
+      const otherCost = Number(prod.otherCost) || 0;
+      const totalCost = ingCost + pkgCost + otherCost;
+      const vr = (Number(prod.vatRate) || 0) / 100;
+
+      const markupNet = totalCost * (1 + (Number(prod.targetMarkup) || 0) / 100);
+      const markupCard = calcScenarioFromNet(markupNet, totalCost, prod.vatReg, prod.vatRate, prod.discRate, prod.discBasis);
+
+      const tm = (Number(prod.targetMargin) || 0) / 100;
+      const marginNet = tm < 0.9999 ? totalCost / (1 - tm) : 0;
+      const marginCard = calcScenarioFromNet(marginNet, totalCost, prod.vatReg, prod.vatRate, prod.discRate, prod.discBasis);
+
+      const customSP = Number(prod.customPrice) || 0;
+      const customNet = prod.vatReg ? customSP / (1 + vr) : customSP;
+      const customCard = calcScenarioFromNet(customNet, totalCost, prod.vatReg, prod.vatRate, prod.discRate, prod.discBasis);
+      customCard.sellingPrice = customSP;
+      customCard.vat = customSP - customNet;
+
+      return { ingCost, pkgCost, otherCost, totalCost, markupCard, marginCard, customCard };
+    }
+
+    // Toast & Modal helpers
+    function toast(msg) {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
+    }
+
+    function openModal({ title, bodyHtml, buttons }) {
+      const back = document.getElementById('modalBackdrop');
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      const ft = document.getElementById('modalFooter');
+      ft.innerHTML = '';
+      buttons.forEach(b => {
+        const btn = document.createElement('button');
+        btn.className = 'btn ' + (b.cls || '');
+        btn.textContent = b.label;
+        btn.onclick = () => {
+          if (b.onClick) {
+            const stay = b.onClick();
+            if (stay) return;
+          }
+          closeModal();
+        };
+        ft.appendChild(btn);
+      });
+      back.classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+    document.getElementById('modalClose').onclick = closeModal;
+    document.getElementById('modalBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    });
+
+    // Tab switching
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+      document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tab === 'calc') renderCalcTab();
+      if (tab === 'supply') renderSupplyTab();
+      if (tab === 'monthly') renderMonthlyTab();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    document.querySelectorAll('[data-tab]').forEach(b => {
+      b.addEventListener('click', () => switchTab(b.dataset.tab));
+    });
+
+    // ==================== RENDER CALCULATOR TAB ====================
+    function renderProductPills() {
+      const wrap = document.getElementById('productPills');
+      const prod = getActiveProduct();
+      wrap.innerHTML = state.products.map(p =>
+        `<button class="prod-pill ${p.id === prod.id ? 'active' : ''}" data-pid="${esc(p.id)}">
+          <span>${esc(p.name || 'Untitled')}</span>
+        </button>`
+      ).join('');
+      wrap.querySelectorAll('.prod-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeProductId = btn.dataset.pid;
+          saveState();
+          renderCalcTab();
         });
       });
     }
 
-    function calculate() {
-      const roundMode = el('roundVideoMode').checked;
-      const productName = el('productName').value.trim() || 'Product';
-      const yieldCount = Math.max(1, parseFloat(el('batchYield').value) || 1);
+    function buildRecipeRow(row, list, kind) {
+      const item = list.find(x => x.id === row.itemId);
+      const uc = unitCost(item);
+      const cost = (Number(row.qty) || 0) * uc;
+      const options = '<option value="">-- Select --</option>' + list.map(it =>
+        `<option value="${esc(it.id)}" ${it.id === row.itemId ? 'selected' : ''}>${esc(it.name)}</option>`
+      ).join('');
+      return `
+        <tr data-rid="${esc(row.id)}" data-kind="${kind}">
+          <td><select class="inp r-item">${options}</select></td>
+          <td><input type="number" class="inp input-right num r-qty" step="any" min="0" value="${row.qty}"></td>
+          <td class="c r-unit">${esc(item ? item.unit : '-')}</td>
+          <td class="r num r-uc">${item ? fmtUnit(uc) : '—'}</td>
+          <td class="r num r-cost" style="font-weight:700;">${fmtPeso(cost)}</td>
+          <td class="c no-print"><button class="icon-btn r-del" title="Remove row">&times;</button></td>
+        </tr>`;
+    }
 
-      // Step 1: Ingredients
-      const ingBatch = ingredients.reduce((sum, item) => sum + (parseFloat(item.cost) || 0), 0);
-      let ingUnit = ingBatch / yieldCount;
-      if (roundMode) ingUnit = Math.round(ingUnit);
+    function renderCardStaticStructure() {
+      const prod = getActiveProduct();
+      document.getElementById('cardMarkup').innerHTML = `
+        <div class="kv-row">
+          <label class="lbl" for="pTargetMarkup">Target markup %</label>
+          <div class="price-input-box" style="width:94px;">
+            <input type="number" id="pTargetMarkup" class="inp input-right num" step="1" min="0" value="${prod.targetMarkup}">
+            <span>%</span>
+          </div>
+        </div>
+        <div class="kv-row highlight"><span class="lbl">Selling price</span><span class="val" id="mk_sp"></span></div>
+        <div class="kv-row"><span class="lbl">Price before VAT</span><span class="val" id="mk_net"></span></div>
+        <div class="kv-row"><span class="lbl">VAT</span><span class="val" id="mk_vat"></span></div>
+        <div class="kv-row"><span class="lbl">Cost per order</span><span class="val" id="mk_cost"></span></div>
+        <div class="kv-row sub"><span class="lbl">Profit</span><span class="val" id="mk_prof"></span></div>
+        <div class="kv-divider"></div>
+        <div class="kv-row"><span class="lbl">Implied margin %</span><span class="val" id="mk_marg"></span></div>
+        <div class="kv-divider"></div>
+        <div class="kv-row"><span class="lbl">Discount amount</span><span class="val" id="mk_da"></span></div>
+        <div class="kv-row"><span class="lbl">Discounted price</span><span class="val" id="mk_dp"></span></div>
+        <div class="kv-row sub"><span class="lbl">Profit</span><span class="val" id="mk_dprof"></span></div>`;
 
-      // Step 2: Packaging
-      const pkgUnit = (parseFloat(el('pkgBox').value) || 0) + (parseFloat(el('pkgUtensils').value) || 0);
+      document.getElementById('cardMargin').innerHTML = `
+        <div class="kv-row">
+          <label class="lbl" for="pTargetMargin">Target margin %</label>
+          <div class="price-input-box" style="width:94px;">
+            <input type="number" id="pTargetMargin" class="inp input-right num" step="1" min="0" max="99" value="${prod.targetMargin}">
+            <span>%</span>
+          </div>
+        </div>
+        <div class="kv-row highlight"><span class="lbl">Selling price</span><span class="val" id="mg_sp"></span></div>
+        <div class="kv-row"><span class="lbl">Price before VAT</span><span class="val" id="mg_net"></span></div>
+        <div class="kv-row"><span class="lbl">VAT</span><span class="val" id="mg_vat"></span></div>
+        <div class="kv-row"><span class="lbl">Cost per order</span><span class="val" id="mg_cost"></span></div>
+        <div class="kv-row sub"><span class="lbl">Profit</span><span class="val" id="mg_prof"></span></div>
+        <div class="kv-divider"></div>
+        <div class="kv-row"><span class="lbl">Implied markup %</span><span class="val" id="mg_mkup"></span></div>
+        <div class="kv-divider"></div>
+        <div class="kv-row"><span class="lbl">Discount amount</span><span class="val" id="mg_da"></span></div>
+        <div class="kv-row"><span class="lbl">Discounted price</span><span class="val" id="mg_dp"></span></div>
+        <div class="kv-row sub"><span class="lbl">Profit</span><span class="val" id="mg_dprof"></span></div>`;
 
-      // Step 3: Gas
-      const gasBatch = parseFloat(el('gasBatch').value) || 0;
-      let gasUnit = gasBatch / yieldCount;
-      if (roundMode) gasUnit = Math.round(gasUnit);
+      document.getElementById('cardCustom').innerHTML = `
+        <div class="kv-row highlight" style="margin-top:-14px;padding-top:11px;padding-bottom:11px;border-top:0;">
+          <label class="lbl" for="pCustomPrice" style="font-size:13.5px;">Selling price</label>
+          <div class="price-input-box">
+            <span>₱</span>
+            <input type="number" id="pCustomPrice" class="inp input-right num" step="1" min="0" value="${prod.customPrice}">
+          </div>
+        </div>
+        <div class="kv-row"><span class="lbl">Price before VAT</span><span class="val" id="cu_net"></span></div>
+        <div class="kv-row"><span class="lbl">VAT</span><span class="val" id="cu_vat"></span></div>
+        <div class="kv-row"><span class="lbl">Cost per order</span><span class="val" id="cu_cost"></span></div>
+        <div class="kv-row sub"><span class="lbl">Profit</span><span class="val" id="cu_prof"></span></div>
+        <div class="kv-divider"></div>
+        <div class="kv-row"><span class="lbl">Implied margin %</span><span class="val" id="cu_marg"></span></div>
+        <div class="kv-row"><span class="lbl">Implied markup %</span><span class="val" id="cu_mkup"></span></div>
+        <div class="kv-divider"></div>
+        <div class="kv-row"><span class="lbl">Discount amount</span><span class="val" id="cu_da"></span></div>
+        <div class="kv-row"><span class="lbl">Discounted price</span><span class="val" id="cu_dp"></span></div>
+        <div class="kv-row sub"><span class="lbl">Profit</span><span class="val" id="cu_dprof"></span></div>`;
 
-      // Step 4: Labor
-      const laborHours = parseFloat(el('laborHours').value) || 0;
-      const laborRate = parseFloat(el('laborRate').value) || 0;
-      const laborBatch = laborHours * laborRate;
-      let laborUnit = laborBatch / yieldCount;
-      if (roundMode) laborUnit = Math.round(laborUnit);
+      document.getElementById('pTargetMarkup').addEventListener('input', e => {
+        getActiveProduct().targetMarkup = parseFloat(e.target.value) || 0;
+        saveState();
+        updateCalcNumbers();
+      });
+      document.getElementById('pTargetMargin').addEventListener('input', e => {
+        let v = parseFloat(e.target.value) || 0;
+        if (v >= 100) v = 99;
+        getActiveProduct().targetMargin = v;
+        saveState();
+        updateCalcNumbers();
+      });
+      document.getElementById('pCustomPrice').addEventListener('input', e => {
+        getActiveProduct().customPrice = parseFloat(e.target.value) || 0;
+        saveState();
+        updateCalcNumbers();
+      });
+    }
 
-      // Step 5: Fare
-      const fareBatch = parseFloat(el('fareBatch').value) || 0;
-      let fareUnit = fareBatch / yieldCount;
-      if (roundMode) fareUnit = Math.round(fareUnit);
+    function setProfitVal(id, v) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = fmtPeso(v);
+      el.classList.toggle('neg', v < -0.004);
+      el.classList.toggle('pos', v > 0.004);
+    }
 
-      // Base Cost
-      const baseCostUnit = ingUnit + pkgUnit + gasUnit + laborUnit + fareUnit;
+    function updateCalcNumbers() {
+      const prod = getActiveProduct();
+      const c = calcProduct(prod);
 
-      // Step 6: Wastage
-      const wastagePct = parseFloat(el('wastagePct').value) || 0;
-      let wastageUnit = baseCostUnit * (wastagePct / 100);
-      if (roundMode) wastageUnit = Math.round(wastageUnit);
+      document.getElementById('sumIngCost').textContent = fmtPeso(c.ingCost);
+      document.getElementById('sumPkgCost').textContent = fmtPeso(c.pkgCost);
+      document.getElementById('sumTotalCost').textContent = fmtPeso(c.totalCost);
+      document.getElementById('footIngCost').textContent = fmtPeso(c.ingCost);
+      document.getElementById('footPkgCost').textContent = fmtPeso(c.pkgCost);
+      document.getElementById('sumCustomPrice').textContent = fmtPeso(c.customCard.sellingPrice);
+      const costPct = c.customCard.netPrice > 0 ? (c.totalCost / c.customCard.netPrice) * 100 : 0;
+      document.getElementById('sumCostPct').textContent = fmtPct(costPct);
 
-      const totalCostUnit = baseCostUnit + wastageUnit;
+      // Update Card 1
+      document.getElementById('mk_sp').textContent = fmtPeso(c.markupCard.sellingPrice);
+      document.getElementById('mk_net').textContent = fmtPeso(c.markupCard.netPrice);
+      document.getElementById('mk_vat').textContent = fmtPeso(c.markupCard.vat);
+      document.getElementById('mk_cost').textContent = fmtPeso(c.markupCard.costPerOrder);
+      setProfitVal('mk_prof', c.markupCard.profit);
+      document.getElementById('mk_marg').textContent = fmtPct(c.markupCard.impliedMargin);
+      document.getElementById('mk_da').textContent = fmtPeso(c.markupCard.discAmt);
+      document.getElementById('mk_dp').textContent = fmtPeso(c.markupCard.discPrice);
+      setProfitVal('mk_dprof', c.markupCard.discProfit);
 
-      // Step 7: Selling Price = Total Cost / (1 - Margin)
-      const marginPct = parseFloat(el('marginPct').value) || 0;
-      const marginDec = Math.min(0.95, marginPct / 100);
-      let sellingPrice = totalCostUnit / (1 - marginDec);
-      if (roundMode) sellingPrice = Math.round(sellingPrice);
+      // Update Card 2
+      document.getElementById('mg_sp').textContent = fmtPeso(c.marginCard.sellingPrice);
+      document.getElementById('mg_net').textContent = fmtPeso(c.marginCard.netPrice);
+      document.getElementById('mg_vat').textContent = fmtPeso(c.marginCard.vat);
+      document.getElementById('mg_cost').textContent = fmtPeso(c.marginCard.costPerOrder);
+      setProfitVal('mg_prof', c.marginCard.profit);
+      document.getElementById('mg_mkup').textContent = fmtPct(c.marginCard.impliedMarkup);
+      document.getElementById('mg_da').textContent = fmtPeso(c.marginCard.discAmt);
+      document.getElementById('mg_dp').textContent = fmtPeso(c.marginCard.discPrice);
+      setProfitVal('mg_dprof', c.marginCard.discProfit);
 
-      const unitProfit = sellingPrice - totalCostUnit;
+      // Update Card 3
+      document.getElementById('cu_net').textContent = fmtPeso(c.customCard.netPrice);
+      document.getElementById('cu_vat').textContent = fmtPeso(c.customCard.vat);
+      document.getElementById('cu_cost').textContent = fmtPeso(c.customCard.costPerOrder);
+      setProfitVal('cu_prof', c.customCard.profit);
+      document.getElementById('cu_marg').textContent = fmtPct(c.customCard.impliedMargin);
+      document.getElementById('cu_mkup').textContent = fmtPct(c.customCard.impliedMarkup);
+      document.getElementById('cu_da').textContent = fmtPeso(c.customCard.discAmt);
+      document.getElementById('cu_dp').textContent = fmtPeso(c.customCard.discPrice);
+      setProfitVal('cu_dprof', c.customCard.discProfit);
 
-      // Update UI Labels
-      el('summaryProductBadge').textContent = productName;
-      el('batchCountLabel').textContent = yieldCount;
-      el('ingredientBatchTotal').textContent = formatPeso(ingBatch, true);
-      el('ingredientUnitBadge').textContent = formatPeso(ingUnit);
+      // Update live row costs inside both recipe tables without replacing focused inputs
+      updateRecipeRowOutputs('recipeIngBody', prod.ingredients, state.ingredientsMaster);
+      updateRecipeRowOutputs('recipePkgBody', prod.packaging, state.packagingMaster);
+    }
 
-      el('packagingUnitDisplay').textContent = formatPeso(pkgUnit);
-      el('gasUnitDisplay').textContent = formatPeso(gasUnit);
-      el('laborUnitDisplay').textContent = formatPeso(laborUnit);
-      el('fareUnitDisplay').textContent = formatPeso(fareUnit);
+    function updateRecipeRowOutputs(tbodyId, rows, master) {
+      const tbody = document.getElementById(tbodyId);
+      tbody.querySelectorAll('tr').forEach(tr => {
+        const rid = tr.dataset.rid;
+        const r = rows.find(x => x.id === rid);
+        if (!r) return;
+        const item = master.find(x => x.id === r.itemId);
+        const uc = unitCost(item);
+        tr.querySelector('.r-unit').textContent = item ? item.unit : '-';
+        tr.querySelector('.r-uc').textContent = item ? fmtUnit(uc) : '—';
+        tr.querySelector('.r-cost').textContent = fmtPeso((Number(r.qty) || 0) * uc);
+      });
+    }
 
-      el('wastagePctLabel').textContent = wastagePct;
-      el('wastageAmtLabel').textContent = formatPeso(wastageUnit);
-      el('marginPctLabel').textContent = marginPct;
+    function bindRecipeBodyEvents(tbodyId, kind) {
+      const tbody = document.getElementById(tbodyId);
+      tbody.querySelectorAll('tr').forEach(tr => {
+        const rid = tr.dataset.rid;
+        const arr = kind === 'ing' ? getActiveProduct().ingredients : getActiveProduct().packaging;
+        tr.querySelector('.r-item').addEventListener('change', e => {
+          const r = arr.find(x => x.id === rid);
+          if (r) r.itemId = e.target.value;
+          saveState();
+          updateCalcNumbers();
+        });
+        tr.querySelector('.r-qty').addEventListener('input', e => {
+          const r = arr.find(x => x.id === rid);
+          if (r) r.qty = parseFloat(e.target.value) || 0;
+          saveState();
+          updateCalcNumbers();
+        });
+        tr.querySelector('.r-del').addEventListener('click', () => {
+          const prod = getActiveProduct();
+          if (kind === 'ing') prod.ingredients = prod.ingredients.filter(x => x.id !== rid);
+          else prod.packaging = prod.packaging.filter(x => x.id !== rid);
+          saveState();
+          renderRecipeTables();
+          updateCalcNumbers();
+        });
+      });
+    }
 
-      // Receipt
-      el('recIngredients').textContent = formatPeso(ingUnit);
-      el('recPackaging').textContent = formatPeso(pkgUnit);
-      el('recGas').textContent = formatPeso(gasUnit);
-      el('recLabor').textContent = formatPeso(laborUnit);
-      el('recFare').textContent = formatPeso(fareUnit);
-      el('recBaseCost').textContent = formatPeso(baseCostUnit);
-      el('recWastagePct').textContent = wastagePct;
-      el('recWastage').textContent = '+' + formatPeso(wastageUnit);
-      el('recTotalCost').textContent = formatPeso(totalCostUnit);
-      el('recUnitProfit').textContent = '+' + formatPeso(unitProfit);
+    function renderRecipeTables() {
+      const prod = getActiveProduct();
+      document.getElementById('recipeIngBody').innerHTML = prod.ingredients.length
+        ? prod.ingredients.map(r => buildRecipeRow(r, state.ingredientsMaster, 'ing')).join('')
+        : '<tr><td colspan="6" class="c" style="padding:14px;color:var(--muted);">No ingredients yet. Tap + Add Row.</td></tr>';
+      document.getElementById('recipePkgBody').innerHTML = prod.packaging.length
+        ? prod.packaging.map(r => buildRecipeRow(r, state.packagingMaster, 'pkg')).join('')
+        : '<tr><td colspan="6" class="c" style="padding:14px;color:var(--muted);">No packaging yet. Tap + Add Row.</td></tr>';
+      bindRecipeBodyEvents('recipeIngBody', 'ing');
+      bindRecipeBodyEvents('recipePkgBody', 'pkg');
+    }
 
-      // Hero Price
-      el('finalSellingPrice').textContent = formatPeso(sellingPrice);
-      el('formulaCost').textContent = formatPeso(totalCostUnit);
-      el('formulaMargin').textContent = marginDec.toFixed(2);
+    function renderCalcTab() {
+      const prod = getActiveProduct();
+      renderProductPills();
+      document.getElementById('pName').value = prod.name;
+      document.getElementById('pCategory').value = prod.category || 'Beverage';
+      document.getElementById('pVatReg').value = prod.vatReg ? 'yes' : 'no';
+      document.getElementById('pVatRate').value = prod.vatRate;
+      document.getElementById('pDiscRate').value = prod.discRate;
+      document.getElementById('pDiscBasis').value = prod.discBasis || 'vat-exempt';
+      document.getElementById('pOtherCost').value = prod.otherCost || 0;
+      renderCardStaticStructure();
+      renderRecipeTables();
+      updateCalcNumbers();
+    }
 
-      // Step 8: Competitor Check
-      const compLow = parseFloat(el('compLow').value) || 0;
-      const compHigh = parseFloat(el('compHigh').value) || 0;
-      const alertBox = el('marketAlert');
+    // Bind top settings once
+    document.getElementById('pName').addEventListener('input', e => {
+      getActiveProduct().name = e.target.value;
+      saveState();
+      renderProductPills();
+    });
+    document.getElementById('pCategory').addEventListener('change', e => {
+      getActiveProduct().category = e.target.value;
+      saveState();
+    });
+    document.getElementById('pVatReg').addEventListener('change', e => {
+      getActiveProduct().vatReg = e.target.value === 'yes';
+      saveState();
+      updateCalcNumbers();
+    });
+    document.getElementById('pVatRate').addEventListener('input', e => {
+      getActiveProduct().vatRate = parseFloat(e.target.value) || 0;
+      saveState();
+      updateCalcNumbers();
+    });
+    document.getElementById('pDiscRate').addEventListener('input', e => {
+      getActiveProduct().discRate = parseFloat(e.target.value) || 0;
+      saveState();
+      updateCalcNumbers();
+    });
+    document.getElementById('pDiscBasis').addEventListener('change', e => {
+      getActiveProduct().discBasis = e.target.value;
+      saveState();
+      updateCalcNumbers();
+    });
+    document.getElementById('pOtherCost').addEventListener('input', e => {
+      getActiveProduct().otherCost = parseFloat(e.target.value) || 0;
+      saveState();
+      updateCalcNumbers();
+    });
 
-      if (compHigh > 0) {
-        if (sellingPrice > compHigh) {
-          alertBox.className = 'mt-4 p-3 rounded-xl text-xs leading-relaxed border bg-amber-500/15 border-amber-500/40 text-amber-200';
-          alertBox.innerHTML = `<strong>Above Market (₱${compLow}–₱${compHigh}):</strong> Your price is ₱${Math.round(sellingPrice - compHigh)} higher than competitors. Add extra value (bigger serving/branding) or test a 30% margin.`;
-        } else if (sellingPrice < compLow) {
-          alertBox.className = 'mt-4 p-3 rounded-xl text-xs leading-relaxed border bg-sky-500/15 border-sky-500/40 text-sky-200';
-          alertBox.innerHTML = `<strong>Below Market (₱${compLow}–₱${compHigh}):</strong> You are priced lower than competitors. You have room to raise your margin and earn more per plate.`;
-        } else {
-          alertBox.className = 'mt-4 p-3 rounded-xl text-xs leading-relaxed border bg-emerald-500/15 border-emerald-500/40 text-emerald-200';
-          alertBox.innerHTML = `<strong>Competitive Sweet Spot (₱${compLow}–₱${compHigh}):</strong> Your price sits right inside the local market range while protecting your salary and profit.`;
+    document.getElementById('btnApplyMarkup').addEventListener('click', () => {
+      const prod = getActiveProduct();
+      const sp = Number(calcProduct(prod).markupCard.sellingPrice.toFixed(2));
+      prod.customPrice = sp;
+      document.getElementById('pCustomPrice').value = sp;
+      saveState();
+      updateCalcNumbers();
+      toast('Applied markup price: ' + fmtPeso(sp));
+    });
+    document.getElementById('btnApplyMargin').addEventListener('click', () => {
+      const prod = getActiveProduct();
+      const sp = Number(calcProduct(prod).marginCard.sellingPrice.toFixed(2));
+      prod.customPrice = sp;
+      document.getElementById('pCustomPrice').value = sp;
+      saveState();
+      updateCalcNumbers();
+      toast('Applied margin price: ' + fmtPeso(sp));
+    });
+
+    document.getElementById('btnAddRecipeIng').addEventListener('click', () => {
+      const prod = getActiveProduct();
+      prod.ingredients.push({ id: uid('ri'), itemId: state.ingredientsMaster[0] ? state.ingredientsMaster[0].id : '', qty: 1 });
+      saveState();
+      renderRecipeTables();
+      updateCalcNumbers();
+    });
+    document.getElementById('btnAddRecipePkg').addEventListener('click', () => {
+      const prod = getActiveProduct();
+      prod.packaging.push({ id: uid('rp'), itemId: state.packagingMaster[0] ? state.packagingMaster[0].id : '', qty: 1 });
+      saveState();
+      renderRecipeTables();
+      updateCalcNumbers();
+    });
+
+    document.getElementById('btnAddProduct').addEventListener('click', () => {
+      openModal({
+        title: 'Add New Product',
+        bodyHtml: `
+          <div class="field">
+            <label for="newProdName">Product Name</label>
+            <input type="text" id="newProdName" class="inp" placeholder="e.g., Spanish Latte (16oz)">
+          </div>
+          <div class="field">
+            <label for="newProdCat">Category</label>
+            <select id="newProdCat" class="inp">
+              <option value="Beverage">Beverage</option>
+              <option value="Food">Food</option>
+              <option value="Combo / Add-on">Combo / Add-on</option>
+              <option value="Dessert">Dessert</option>
+            </select>
+          </div>`,
+        buttons: [
+          { label: 'Cancel' },
+          {
+            label: 'Create',
+            cls: 'btn-primary',
+            onClick: () => {
+              const nm = document.getElementById('newProdName').value.trim();
+              if (!nm) { toast('Enter a product name'); return true; }
+              const cat = document.getElementById('newProdCat').value;
+              const np = {
+                id: uid('prod'),
+                name: nm,
+                category: cat,
+                vatReg: false,
+                vatRate: 12,
+                discRate: 20,
+                discBasis: 'vat-exempt',
+                otherCost: 0,
+                targetMarkup: 100,
+                targetMargin: 50,
+                customPrice: 120,
+                monthlyOrders: 0,
+                ingredients: [],
+                packaging: []
+              };
+              state.products.push(np);
+              state.activeProductId = np.id;
+              saveState();
+              renderCalcTab();
+              toast('Created ' + nm);
+            }
+          }
+        ]
+      });
+      setTimeout(() => document.getElementById('newProdName')?.focus(), 50);
+    });
+
+    document.getElementById('btnDupProduct').addEventListener('click', () => {
+      const orig = getActiveProduct();
+      const copy = JSON.parse(JSON.stringify(orig));
+      copy.id = uid('prod');
+      copy.name = orig.name + ' (Copy)';
+      copy.ingredients = copy.ingredients.map(r => ({ ...r, id: uid('ri') }));
+      copy.packaging = copy.packaging.map(r => ({ ...r, id: uid('rp') }));
+      state.products.push(copy);
+      state.activeProductId = copy.id;
+      saveState();
+      renderCalcTab();
+      toast('Duplicated ' + orig.name);
+    });
+
+    document.getElementById('btnDelProduct').addEventListener('click', () => {
+      if (state.products.length <= 1) {
+        toast('Keep at least one product');
+        return;
+      }
+      const prod = getActiveProduct();
+      openModal({
+        title: 'Delete Product?',
+        bodyHtml: `<p style="margin:0;">Remove <strong>${esc(prod.name)}</strong> from your calculator and monthly projection?</p>`,
+        buttons: [
+          { label: 'Cancel' },
+          {
+            label: 'Delete',
+            cls: 'btn-danger',
+            onClick: () => {
+              state.products = state.products.filter(p => p.id !== prod.id);
+              state.activeProductId = state.products[0].id;
+              saveState();
+              renderCalcTab();
+              toast('Deleted ' + prod.name);
+            }
+          }
+        ]
+      });
+    });
+
+    // ==================== RENDER SUPPLY LIST TAB ====================
+    function renderSupplyTable(tbodyId, list, units, kind, filter) {
+      const q = filter.trim().toLowerCase();
+      const tbody = document.getElementById(tbodyId);
+      const shown = list.filter(it => !q || it.name.toLowerCase().includes(q) || (it.notes || '').toLowerCase().includes(q));
+      tbody.innerHTML = shown.length ? shown.map(it => {
+        const unitOpts = units.map(u => `<option value="${u}" ${u === it.unit ? 'selected' : ''}>${u}</option>`).join('');
+        return `
+          <tr data-sid="${esc(it.id)}" data-skind="${kind}">
+            <td><input type="text" class="inp s-name" value="${esc(it.name)}"></td>
+            <td><select class="inp s-unit">${unitOpts}</select></td>
+            <td><input type="number" class="inp input-right num s-price" step="0.01" min="0" value="${it.price}"></td>
+            <td><input type="number" class="inp input-right num s-size" step="any" min="0.01" value="${it.size}"></td>
+            <td class="r num s-uc" style="font-weight:700;">${fmtUnit(unitCost(it))}</td>
+            <td><input type="text" class="inp s-notes" value="${esc(it.notes || '')}" placeholder="Supplier"></td>
+            <td class="c no-print"><button class="icon-btn s-del" title="Delete">&times;</button></td>
+          </tr>`;
+      }).join('') : `<tr><td colspan="7" class="c" style="padding:14px;color:var(--muted);">No matching items.</td></tr>`;
+
+      tbody.querySelectorAll('tr').forEach(tr => {
+        const sid = tr.dataset.sid;
+        if (!sid) return;
+        const item = list.find(x => x.id === sid);
+        const updateUC = () => {
+          tr.querySelector('.s-uc').textContent = fmtUnit(unitCost(item));
+          saveState();
+        };
+        tr.querySelector('.s-name').addEventListener('input', e => { item.name = e.target.value; saveState(); });
+        tr.querySelector('.s-unit').addEventListener('change', e => { item.unit = e.target.value; saveState(); });
+        tr.querySelector('.s-price').addEventListener('input', e => { item.price = parseFloat(e.target.value) || 0; updateUC(); });
+        tr.querySelector('.s-size').addEventListener('input', e => { item.size = parseFloat(e.target.value) || 0; updateUC(); });
+        tr.querySelector('.s-notes').addEventListener('input', e => { item.notes = e.target.value; saveState(); });
+        tr.querySelector('.s-del').addEventListener('click', () => {
+          openModal({
+            title: 'Delete Supply Item?',
+            bodyHtml: `<p style="margin:0;">Delete <strong>${esc(item.name)}</strong>? Any recipe lines using it will become unassigned.</p>`,
+            buttons: [
+              { label: 'Cancel' },
+              {
+                label: 'Delete',
+                cls: 'btn-danger',
+                onClick: () => {
+                  if (kind === 'ing') {
+                    state.ingredientsMaster = state.ingredientsMaster.filter(x => x.id !== sid);
+                    state.products.forEach(p => p.ingredients = p.ingredients.filter(r => r.itemId !== sid));
+                  } else {
+                    state.packagingMaster = state.packagingMaster.filter(x => x.id !== sid);
+                    state.products.forEach(p => p.packaging = p.packaging.filter(r => r.itemId !== sid));
+                  }
+                  saveState();
+                  renderSupplyTab();
+                  toast('Removed ' + item.name);
+                }
+              }
+            ]
+          });
+        });
+      });
+    }
+
+    function renderSupplyTab() {
+      const f = document.getElementById('supplySearch').value || '';
+      renderSupplyTable('supplyIngBody', state.ingredientsMaster, ['g', 'ml', 'pc', 'tbsp', 'tsp', 'kg', 'L'], 'ing', f);
+      renderSupplyTable('supplyPkgBody', state.packagingMaster, ['pc', 'set', 'pack', 'roll'], 'pkg', f);
+      document.getElementById('countIng').textContent = state.ingredientsMaster.length + ' items';
+      document.getElementById('countPkg').textContent = state.packagingMaster.length + ' items';
+    }
+
+    document.getElementById('supplySearch').addEventListener('input', renderSupplyTab);
+
+    function openAddSupplyModal(kind) {
+      const isIng = kind === 'ing';
+      const units = isIng ? ['g', 'ml', 'pc', 'tbsp', 'tsp', 'kg', 'L'] : ['pc', 'set', 'pack', 'roll'];
+      openModal({
+        title: isIng ? 'Add Ingredient' : 'Add Packaging',
+        bodyHtml: `
+          <div class="field"><label>Item Name</label><input type="text" id="nsName" class="inp" placeholder="${isIng ? 'e.g., Vanilla Syrup' : 'e.g., Carrier Bag'}"></div>
+          <div class="form-grid">
+            <div class="field"><label>Unit</label><select id="nsUnit" class="inp">${units.map(u => `<option value="${u}">${u}</option>`).join('')}</select></div>
+            <div class="field"><label>Pack Size</label><input type="number" id="nsSize" class="inp input-right num" value="${isIng ? 1000 : 100}" step="any" min="0.01"></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Purchase Price (₱)</label><input type="number" id="nsPrice" class="inp input-right num" value="0" step="0.01" min="0"></div>
+            <div class="field"><label>Notes / Supplier</label><input type="text" id="nsNotes" class="inp" placeholder="Optional"></div>
+          </div>`,
+        buttons: [
+          { label: 'Cancel' },
+          {
+            label: 'Add Item',
+            cls: 'btn-primary',
+            onClick: () => {
+              const name = document.getElementById('nsName').value.trim();
+              if (!name) { toast('Enter an item name'); return true; }
+              const obj = {
+                id: uid(kind),
+                name,
+                unit: document.getElementById('nsUnit').value,
+                price: parseFloat(document.getElementById('nsPrice').value) || 0,
+                size: parseFloat(document.getElementById('nsSize').value) || 1,
+                notes: document.getElementById('nsNotes').value.trim()
+              };
+              if (isIng) state.ingredientsMaster.push(obj);
+              else state.packagingMaster.push(obj);
+              saveState();
+              renderSupplyTab();
+              toast('Added ' + name);
+            }
+          }
+        ]
+      });
+      setTimeout(() => document.getElementById('nsName')?.focus(), 50);
+    }
+    document.getElementById('btnAddSupplyIng').addEventListener('click', () => openAddSupplyModal('ing'));
+    document.getElementById('btnAddSupplyPkg').addEventListener('click', () => openAddSupplyModal('pkg'));
+
+    // ==================== RENDER MONTHLY PROJECTION TAB ====================
+    function renderPnLChart(gross, vat, cogs, opex, netProfit) {
+      const bars = [
+        { label: 'Gross Sales', val: gross, color: '#2B5C43' },
+        { label: 'VAT', val: vat, color: '#7CA38E' },
+        { label: 'COGS', val: cogs, color: '#D98A36' },
+        { label: 'OPEX', val: opex, color: '#E86B1F' },
+        { label: 'Net Profit', val: netProfit, color: netProfit >= 0 ? '#1E7A4F' : '#B9382C' }
+      ];
+      const maxAbs = Math.max(1, ...bars.map(b => Math.abs(b.val)));
+      const W = 520, H = 260, padL = 62, padR = 16, padT = 26, padB = 42;
+      const chartW = W - padL - padR;
+      const chartH = H - padT - padB;
+      const hasNeg = bars.some(b => b.val < 0);
+      const zeroY = hasNeg ? padT + chartH * 0.72 : padT + chartH;
+      const scalePos = (zeroY - padT) / maxAbs;
+
+      let grid = '';
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (chartH * i) / 4;
+        const val = hasNeg ? maxAbs * (1 - i / 2.88) : maxAbs * (1 - i / 4);
+        const label = Math.abs(val) >= 1000 ? '₱' + Math.round(val / 1000) + 'k' : '₱' + Math.round(val);
+        grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#E1ECE5" stroke-width="1"/>`;
+        if (val >= 0 || hasNeg) {
+          grid += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#5A6F63">${label}</text>`;
         }
       }
 
-      // Stacked Bar
-      if (sellingPrice > 0) {
-        const overheadUnit = pkgUnit + gasUnit + fareUnit;
-        el('barIngredients').style.width = ((ingUnit / sellingPrice) * 100) + '%';
-        el('barOverhead').style.width = ((overheadUnit / sellingPrice) * 100) + '%';
-        el('barLabor').style.width = ((laborUnit / sellingPrice) * 100) + '%';
-        el('barWastage').style.width = ((wastageUnit / sellingPrice) * 100) + '%';
-        el('barProfit').style.width = ((unitProfit / sellingPrice) * 100) + '%';
+      const slotW = chartW / bars.length;
+      const barW = Math.min(56, slotW * 0.58);
+      const rects = bars.map((b, idx) => {
+        const x = padL + idx * slotW + (slotW - barW) / 2;
+        const h = Math.max(2, Math.abs(b.val) * scalePos);
+        const y = b.val >= 0 ? zeroY - h : zeroY;
+        const valTxt = Math.abs(b.val) >= 1000
+          ? (b.val < 0 ? '-₱' : '₱') + (Math.abs(b.val) / 1000).toFixed(1) + 'k'
+          : fmtPeso(b.val);
+        const lblY = b.val >= 0 ? Math.max(12, y - 6) : Math.min(H - padB - 2, y + h + 13);
+        return `
+          <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="5" fill="${b.color}"/>
+          <text x="${(x + barW / 2).toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1B2A22">${valTxt}</text>
+          <text x="${(x + barW / 2).toFixed(1)}" y="${H - 16}" text-anchor="middle" font-size="11" font-weight="600" fill="#465C50">${b.label}</text>`;
+      }).join('');
 
-        const costShare = Math.round((totalCostUnit / sellingPrice) * 100);
-        el('costVsProfitRatio').textContent = `${costShare}% Cost • ${100 - costShare}% Profit`;
-      }
-
-      // Batch Totals
-      const totalRev = sellingPrice * yieldCount;
-      const totalProfit = unitProfit * yieldCount;
-      const totalTakeHome = totalProfit + (laborUnit * yieldCount);
-
-      el('batchRevenue').textContent = formatPeso(totalRev);
-      el('batchNetProfit').textContent = formatPeso(totalProfit);
-      el('batchTakeHome').textContent = formatPeso(totalTakeHome);
+      document.getElementById('pnlChart').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly profit and loss breakdown chart">
+          ${grid}
+          <line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="#8DA396" stroke-width="1.2"/>
+          ${rects}
+        </svg>`;
     }
 
-    // Event Listeners
-    ['productName', 'batchYield', 'pkgBox', 'pkgUtensils', 'gasBatch', 'laborHours', 'laborRate', 'fareBatch', 'wastagePct', 'marginPct', 'compLow', 'compHigh', 'roundVideoMode'].forEach(id => {
-      el(id).addEventListener('input', calculate);
+    function updateMonthlyTotals() {
+      const days = Math.max(1, Number(state.operatingDays) || 30);
+      let totOrders = 0, totGross = 0, totVat = 0, totNet = 0, totCogs = 0, totGP = 0;
+
+      state.products.forEach(p => {
+        const c = calcProduct(p);
+        const cu = c.customCard;
+        const orders = Number(p.monthlyOrders) || 0;
+        const g = cu.sellingPrice * orders;
+        const v = cu.vat * orders;
+        const n = g - v;
+        const co = c.totalCost * orders;
+        const gp = n - co;
+        totOrders += orders;
+        totGross += g;
+        totVat += v;
+        totNet += n;
+        totCogs += co;
+        totGP += gp;
+
+        const tr = document.querySelector(`#monthlyOrdersBody tr[data-pid="${p.id}"]`);
+        if (tr) {
+          tr.querySelector('.m-od').textContent = fmtNum(orders / days, 1);
+          tr.querySelector('.m-g').textContent = fmtPeso(g);
+          tr.querySelector('.m-v').textContent = fmtPeso(v);
+          tr.querySelector('.m-n').textContent = fmtPeso(n);
+          tr.querySelector('.m-co').textContent = fmtPeso(co);
+          tr.querySelector('.m-gp').textContent = fmtPeso(gp);
+        }
+      });
+
+      document.getElementById('monthlyOrdersFoot').innerHTML = `
+        <tr>
+          <td colspan="7">TOTAL</td>
+          <td class="r num">${fmtNum(totOrders)}</td>
+          <td class="r num">${fmtNum(totOrders / days, 1)}</td>
+          <td class="r num">${fmtPeso(totGross)}</td>
+          <td class="r num">${fmtPeso(totVat)}</td>
+          <td class="r num">${fmtPeso(totNet)}</td>
+          <td class="r num">${fmtPeso(totCogs)}</td>
+          <td class="r num">${fmtPeso(totGP)}</td>
+        </tr>`;
+
+      const totOpex = state.opex.reduce((s, o) => s + (Number(o.amount) || 0), 0);
+      document.getElementById('footOpex').textContent = fmtPeso(totOpex);
+      state.opex.forEach(o => {
+        const tr = document.querySelector(`#opexBody tr[data-oid="${o.id}"]`);
+        if (tr) {
+          const share = totOpex > 0 ? ((Number(o.amount) || 0) / totOpex) * 100 : 0;
+          tr.querySelector('.ox-share').textContent = fmtPct(share, 1);
+        }
+      });
+
+      const netProfit = totGP - totOpex;
+      const netMargin = totNet > 0 ? (netProfit / totNet) * 100 : 0;
+      const blendedGM = totNet > 0 ? totGP / totNet : 0;
+      const beNet = blendedGM > 0 ? totOpex / blendedGM : 0;
+      const beGross = totNet > 0 ? beNet * (totGross / totNet) : 0;
+      const beDaily = beGross / days;
+
+      document.getElementById('mGrossSales').textContent = fmtPeso(totGross);
+      document.getElementById('mVat').textContent = fmtParen(totVat);
+      document.getElementById('mNetSales').textContent = fmtPeso(totNet);
+      document.getElementById('mCogs').textContent = fmtParen(totCogs);
+      document.getElementById('mGrossProfit').textContent = fmtPeso(totGP);
+      document.getElementById('mOpex').textContent = fmtParen(totOpex);
+      const npEl = document.getElementById('mNetProfit');
+      npEl.textContent = fmtPeso(netProfit);
+      npEl.classList.toggle('neg', netProfit < -0.004);
+      document.getElementById('mNetMargin').textContent = fmtPct(netMargin);
+
+      document.getElementById('kpiOrders').textContent = fmtNum(totOrders);
+      document.getElementById('kpiOrdersDay').textContent = fmtNum(totOrders / days, 1);
+      document.getElementById('kpiBlendedMargin').textContent = fmtPct(blendedGM * 100);
+      document.getElementById('kpiBeNet').textContent = fmtPeso(beNet);
+      document.getElementById('kpiBeGross').textContent = fmtPeso(beGross);
+      document.getElementById('kpiBeDaily').textContent = fmtPeso(beDaily);
+
+      renderPnLChart(totGross, totVat, totCogs, totOpex, netProfit);
+    }
+
+    function renderMonthlyTab() {
+      document.getElementById('opDays').value = state.operatingDays || 30;
+
+      const ob = document.getElementById('monthlyOrdersBody');
+      ob.innerHTML = state.products.map(p => {
+        const c = calcProduct(p);
+        const cu = c.customCard;
+        return `
+          <tr data-pid="${esc(p.id)}">
+            <td style="font-weight:700;">${esc(p.name)}</td>
+            <td class="c">${p.vatReg ? 'Yes' : 'No'}</td>
+            <td class="r num">${fmtPeso(cu.sellingPrice)}</td>
+            <td class="r num">${fmtPeso(cu.netPrice)}</td>
+            <td class="r num">${fmtPeso(c.totalCost)}</td>
+            <td class="r num" style="font-weight:600;">${fmtPeso(cu.profit)}</td>
+            <td class="r num">${fmtPct(cu.impliedMargin)}</td>
+            <td><input type="number" class="inp input-right num m-ord-inp" min="0" step="1" value="${p.monthlyOrders || 0}"></td>
+            <td class="r num m-od">0.0</td>
+            <td class="r num m-g">₱0.00</td>
+            <td class="r num m-v">₱0.00</td>
+            <td class="r num m-n">₱0.00</td>
+            <td class="r num m-co">₱0.00</td>
+            <td class="r num m-gp" style="font-weight:700;">₱0.00</td>
+          </tr>`;
+      }).join('');
+
+      ob.querySelectorAll('tr').forEach(tr => {
+        const pid = tr.dataset.pid;
+        tr.querySelector('.m-ord-inp').addEventListener('input', e => {
+          const p = state.products.find(x => x.id === pid);
+          if (p) p.monthlyOrders = Math.max(0, parseFloat(e.target.value) || 0);
+          saveState();
+          updateMonthlyTotals();
+        });
+      });
+
+      const opb = document.getElementById('opexBody');
+      opb.innerHTML = state.opex.length ? state.opex.map(o => `
+        <tr data-oid="${esc(o.id)}">
+          <td><input type="text" class="inp ox-name" value="${esc(o.name)}"></td>
+          <td><input type="number" class="inp input-right num ox-amt" min="0" step="100" value="${o.amount}"></td>
+          <td class="r num ox-share">0.0%</td>
+          <td><input type="text" class="inp ox-notes" value="${esc(o.notes || '')}" placeholder="Notes"></td>
+          <td class="c no-print"><button class="icon-btn ox-del" title="Remove">&times;</button></td>
+        </tr>`).join('') : '<tr><td colspan="5" class="c" style="padding:14px;color:var(--muted);">No OPEX items. Tap + Add Expense.</td></tr>';
+
+      opb.querySelectorAll('tr').forEach(tr => {
+        const oid = tr.dataset.oid;
+        if (!oid) return;
+        const o = state.opex.find(x => x.id === oid);
+        tr.querySelector('.ox-name').addEventListener('input', e => { o.name = e.target.value; saveState(); });
+        tr.querySelector('.ox-amt').addEventListener('input', e => { o.amount = Math.max(0, parseFloat(e.target.value) || 0); saveState(); updateMonthlyTotals(); });
+        tr.querySelector('.ox-notes').addEventListener('input', e => { o.notes = e.target.value; saveState(); });
+        tr.querySelector('.ox-del').addEventListener('click', () => {
+          state.opex = state.opex.filter(x => x.id !== oid);
+          saveState();
+          renderMonthlyTab();
+        });
+      });
+
+      updateMonthlyTotals();
+    }
+
+    document.getElementById('opDays').addEventListener('input', e => {
+      state.operatingDays = Math.min(31, Math.max(1, parseInt(e.target.value, 10) || 30));
+      saveState();
+      updateMonthlyTotals();
     });
 
-    el('addIngredientBtn').addEventListener('click', () => {
-      ingredients.push({ name: 'New Ingredient', cost: 0 });
-      renderIngredients();
-      calculate();
+    document.getElementById('btnAddOpex').addEventListener('click', () => {
+      state.opex.push({ id: uid('ox'), name: 'New Expense', amount: 0, notes: '' });
+      saveState();
+      renderMonthlyTab();
     });
 
-    document.querySelectorAll('.margin-preset').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        el('marginPct').value = e.target.dataset.margin;
-        calculate();
+    // ==================== GUIDE, BACKUP, PRINT & PWA ====================
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      downloadFile('food-costing-backup.json', JSON.stringify(state, null, 2), 'application/json');
+      toast('Backup JSON downloaded');
+    });
+
+    document.getElementById('btnImportJson').addEventListener('click', () => {
+      document.getElementById('importFile').click();
+    });
+
+    document.getElementById('importFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || !Array.isArray(parsed.products) || parsed.products.length === 0) {
+            throw new Error('Invalid backup format');
+          }
+          state = parsed;
+          saveState();
+          renderCalcTab();
+          renderSupplyTab();
+          renderMonthlyTab();
+          toast('Backup imported!');
+        } catch (err) {
+          toast('Invalid JSON backup file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const days = Math.max(1, Number(state.operatingDays) || 30);
+      const lines = ['Product,VAT Registered,Selling Price,Price Before VAT,VAT per Order,Cost per Order,Profit per Order,Margin %,Est. Monthly Orders,Orders/Day,Monthly Gross Sales,Monthly VAT,Monthly Net Sales,Monthly COGS,Monthly Gross Profit'];
+      const csvEsc = v => '"' + String(v).replace(/"/g, '""') + '"';
+      state.products.forEach(p => {
+        const c = calcProduct(p);
+        const cu = c.customCard;
+        const orders = Number(p.monthlyOrders) || 0;
+        const g = cu.sellingPrice * orders;
+        const v = cu.vat * orders;
+        const n = g - v;
+        const co = c.totalCost * orders;
+        const gp = n - co;
+        lines.push([
+          csvEsc(p.name), p.vatReg ? 'Yes' : 'No',
+          cu.sellingPrice.toFixed(2), cu.netPrice.toFixed(2), cu.vat.toFixed(2),
+          c.totalCost.toFixed(2), cu.profit.toFixed(2), cu.impliedMargin.toFixed(2) + '%',
+          orders, (orders / days).toFixed(1),
+          g.toFixed(2), v.toFixed(2), n.toFixed(2), co.toFixed(2), gp.toFixed(2)
+        ].join(','));
+      });
+      downloadFile('food-costing-monthly-summary.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+      toast('CSV summary downloaded');
+    });
+
+    document.getElementById('btnTopPrint').addEventListener('click', () => window.print());
+    document.getElementById('btnPrintReport').addEventListener('click', () => window.print());
+
+    document.getElementById('btnResetData').addEventListener('click', () => {
+      openModal({
+        title: 'Reset to Sample Data?',
+        bodyHtml: '<p style="margin:0;">This replaces your current products, supply list, and monthly projection with the default Iced Coffee &amp; Croissant Sandwich sample data.</p>',
+        buttons: [
+          { label: 'Cancel' },
+          {
+            label: 'Reset',
+            cls: 'btn-danger',
+            onClick: () => {
+              state = getDefaultState();
+              saveState();
+              renderCalcTab();
+              renderSupplyTab();
+              renderMonthlyTab();
+              toast('Reset to sample data');
+            }
+          }
+        ]
       });
     });
 
-    el('resetBtn').addEventListener('click', () => {
-      el('productName').value = 'Tapsilog';
-      el('batchYield').value = 20;
-      ingredients = JSON.parse(JSON.stringify(DEFAULT_INGREDIENTS));
-      el('pkgBox').value = 6;
-      el('pkgUtensils').value = 2;
-      el('gasBatch').value = 80;
-      el('laborHours').value = 3;
-      el('laborRate').value = 100;
-      el('fareBatch').value = 100;
-      el('wastagePct').value = 10;
-      el('marginPct').value = 40;
-      el('compLow').value = 150;
-      el('compHigh').value = 170;
-      el('roundVideoMode').checked = true;
-      renderIngredients();
-      calculate();
+    // Install prompt (Android Chrome / Desktop Edge/Chrome)
+    const installBtn = document.getElementById('btnInstallApp');
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      installBtn.style.display = 'inline-flex';
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installBtn.style.display = 'none';
     });
 
-    // Init
-    renderIngredients();
-    calculate(); if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
+    // Service Worker registration (GitHub Pages / HTTPS / localhost)
+    const swStatus = document.getElementById('swStatus');
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => {
+            swStatus.innerHTML = '<span class="status-dot"></span>Offline Mode Active (PWA)';
+          })
+          .catch(() => {
+            swStatus.innerHTML = '<span class="status-dot" style="background:var(--orange);"></span>Upload sw.js to enable offline mode';
+          });
+      });
+    } else {
+      swStatus.innerHTML = '<span class="status-dot" style="background:var(--orange);"></span>Host on HTTPS / GitHub Pages for PWA';
     }
-    
+
+    // Initial render
+    renderCalcTab();
+    renderSupplyTab();
+    renderMonthlyTab();
+  })();
   </script>
 </body>
 </html>
